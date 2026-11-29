@@ -1,28 +1,64 @@
 import closing from "./templates/closing.json";
 import opening from "./templates/opening.json";
-import type { Template } from "./model";
+import type { Item, Template } from "./model";
 
-/** Checks a template's shape and that item ids are unique; throws with a readable message. */
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const isText = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
+
+/**
+ * Checks a template's shape and that item ids are unique; throws with a readable message.
+ * Returns a clean copy with only the known fields, since imported files are untrusted.
+ */
 export function validateTemplate(data: unknown): Template {
-  const t = data as Template;
-  if (!t || typeof t.id !== "string" || !t.id || typeof t.name !== "string" || !t.name) {
+  if (!isObject(data) || !isText(data.id) || !isText(data.name)) {
     throw new Error("Template needs a non-empty id and name.");
   }
-  if (!Array.isArray(t.sections) || t.sections.length === 0) throw new Error(`Template ${t.id} has no sections.`);
+  const id = data.id;
+  if (!Array.isArray(data.sections) || data.sections.length === 0) throw new Error(`Template ${id} has no sections.`);
   const seen = new Set<string>();
-  for (const s of t.sections) {
-    if (typeof s.title !== "string" || !Array.isArray(s.items) || s.items.length === 0) {
-      throw new Error(`Template ${t.id}: every section needs a title and at least one item.`);
+  const sections = data.sections.map((s: unknown) => {
+    if (!isObject(s) || typeof s.title !== "string" || !Array.isArray(s.items) || s.items.length === 0) {
+      throw new Error(`Template ${id}: every section needs a title and at least one item.`);
     }
-    for (const i of s.items) {
-      if (typeof i.id !== "string" || !i.id || typeof i.text !== "string" || !i.text) {
-        throw new Error(`Template ${t.id}: every item needs an id and text.`);
+    const items = s.items.map((i: unknown): Item => {
+      if (!isObject(i) || !isText(i.id) || !isText(i.text)) {
+        throw new Error(`Template ${id}: every item needs an id and text.`);
       }
-      if (seen.has(i.id)) throw new Error(`Template ${t.id}: duplicate item id "${i.id}".`);
+      if (i.required !== undefined && typeof i.required !== "boolean") {
+        throw new Error(`Template ${id}: "required" on item "${i.id}" must be true or false.`);
+      }
+      if (seen.has(i.id)) throw new Error(`Template ${id}: duplicate item id "${i.id}".`);
       seen.add(i.id);
-    }
-  }
-  return t;
+      return i.required === undefined ? { id: i.id, text: i.text } : { id: i.id, text: i.text, required: i.required };
+    });
+    return { title: s.title, items };
+  });
+  return { id, name: data.name, sections };
 }
 
 export const builtInTemplates: Template[] = [opening, closing].map(validateTemplate);
+
+/** Largest checklist file accepted; real checklists are a few kilobytes. */
+export const MAX_IMPORT_BYTES = 256 * 1024;
+
+/**
+ * Parses an imported checklist file and checks it against the checklists already on the device.
+ * Throws with a message meant for the person who picked the file.
+ */
+export function parseImport(text: string, existing: Template[]): Template {
+  if (new TextEncoder().encode(text).length > MAX_IMPORT_BYTES) throw new Error("That file is too large for a checklist (over 256 KB).");
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("That file is not valid JSON. Check it in a text editor or a JSON validator.");
+  }
+  const t = validateTemplate(data);
+  const sameId = existing.find((e) => e.id === t.id);
+  if (sameId) {
+    throw new Error(`A checklist with id "${t.id}" already exists (${sameId.name}). Change "id" in the file to import it as a new checklist.`);
+  }
+  const sameName = existing.find((e) => e.name.trim().toLowerCase() === t.name.trim().toLowerCase());
+  if (sameName) throw new Error(`A checklist named "${sameName.name}" already exists. Change "name" in the file.`);
+  return t;
+}
