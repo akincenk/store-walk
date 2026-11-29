@@ -1,9 +1,16 @@
-// Network first, cache as fallback, for same-origin GET requests.
-// shortcut: no precache list, so the app works offline only after one online visit;
-// upgrade to a build-time precache manifest (roadmap) if first-visit offline matters.
-const CACHE = "store-walk-v1";
+// Precache the built app on install, then network first with the cache as fallback,
+// for same-origin GET requests. The build (build/precache.ts) fills in PRECACHE and CACHE.
+const PRECACHE = /* PRECACHE */ [];
+const CACHE = "store-walk-dev";
 
-self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
+});
+
+// An update waits until the page asks for it, so a walk in progress is never reloaded under the user.
+self.addEventListener("message", (event) => {
+  if (event.data === "skip-waiting") self.skipWaiting();
+});
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
@@ -27,7 +34,10 @@ self.addEventListener("fetch", (event) => {
         return res;
       })
       .catch(async () => {
-        const hit = (await caches.match(req)) ?? (req.mode === "navigate" ? await caches.match("/") : undefined);
+        // ignoreVary: servers send "Vary: Origin", and module scripts carry an Origin header that the
+        // precache requests did not, so a plain match misses them.
+        const hit =
+          (await caches.match(req, { ignoreVary: true })) ?? (req.mode === "navigate" ? await caches.match("/") : undefined);
         return hit ?? Response.error();
       }),
   );
