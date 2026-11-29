@@ -17,13 +17,13 @@ Shift leads and managers in small shops who walk the store at opening and closin
 - Finishing is blocked, with a list of links to the items, when a required item is unanswered or a No answer has no note.
 - A finished walk is read-only. It keeps its own copy of the checklist, so later checklist changes do not alter it.
 - CSV export with one row per item: walk, store, who, start and finish time, section, item, answer, note, and when it was answered. Times are local with a UTC offset (`2026-11-18T06:05:09-08:00`). Text that a spreadsheet would run as a formula is written with a leading apostrophe.
-- Installable as a web app. After the first online visit, a service worker serves the app from its cache when offline.
+- Installable as a web app. On the first online visit a service worker caches every built file, so the app opens without a connection from then on. When a new version is deployed, a bar says "A new version is ready" and the update waits until you press Reload, so a walk is never reloaded in the middle of an answer.
 
 There is no server and no account. Data stays in the browser that recorded it until it is exported. `examples/sample-opening-walk.csv` shows the export format (fictional store).
 
 ## Stack
 
-TypeScript, React 19, Vite, IndexedDB through [idb](https://github.com/jakearchibald/idb), a hand-written service worker (`public/sw.js`). Tests use Vitest, Testing Library and fake-indexeddb.
+TypeScript, React 19, Vite, IndexedDB through [idb](https://github.com/jakearchibald/idb), a hand-written service worker (`public/sw.js`). A small Vite plugin (`build/precache.ts`) writes the list of built files and a cache name based on their contents into `dist/sw.js`. Tests use Vitest, Testing Library and fake-indexeddb.
 
 ## Run it
 
