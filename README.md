@@ -12,6 +12,7 @@ Shift leads and managers in small shops who walk the store at opening and closin
 ## What it does
 
 - Two built-in checklists, Store opening (13 items) and Store closing (10 items), in `src/templates/`.
+- Your own checklists, imported from a JSON file in the app.
 - Every answer is saved to IndexedDB as soon as it is made. Closing the tab or reloading keeps the walk.
 - Finishing is blocked, with a list of links to the items, when a required item is unanswered or a No answer has no note.
 - A finished walk is read-only. It keeps its own copy of the checklist, so later checklist changes do not alter it.
@@ -55,7 +56,7 @@ A checklist is a JSON file with sections and items. Item ids must be unique insi
 }
 ```
 
-Adding your own checklist currently means adding a file to `src/templates/` and listing it in `src/templates.ts`. Importing one in the app is on the roadmap.
+To use your own checklist, write it as a JSON file and pick it under "Your checklists" on the home screen. `examples/deli-closing-checklist.json` is a made-up example. The file is checked before it is saved: every section needs a title and at least one item, every item an id and text, `required` must be `true` or `false`, and the checklist id and name must not match one already on the device (including the two built-in ones). Fields the app does not know are dropped. Imported checklists are stored in the browser next to the walks. Removing one does not change walks already started with it, because each walk keeps its own copy.
 
 ## Plans
 

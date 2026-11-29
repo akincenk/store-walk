@@ -1,0 +1,22 @@
+{
+  "id": "deli-closing",
+  "name": "Deli counter closing",
+  "sections": [
+    {
+      "title": "Food safety",
+      "items": [
+        { "id": "deli-temps", "text": "Display case and walk-in temperatures written on the log sheet", "required": true },
+        { "id": "deli-wrap", "text": "Opened meats and cheeses wrapped, labelled and dated", "required": true },
+        { "id": "deli-waste", "text": "Out-of-date product pulled and entered as waste", "required": true }
+      ]
+    },
+    {
+      "title": "Equipment",
+      "items": [
+        { "id": "deli-slicer", "text": "Slicer taken apart, washed, sanitized and guard back on", "required": true },
+        { "id": "deli-scale", "text": "Scale wiped down and label printer stocked for the morning" },
+        { "id": "deli-floor", "text": "Floor behind the counter swept and mopped" }
+      ]
+    }
+  ]
+}
