@@ -1,16 +1,19 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import type { Walk } from "./model";
+import type { Template, Walk } from "./model";
 
 interface StoreWalkDB extends DBSchema {
   walks: { key: string; value: Walk; indexes: { startedAt: string } };
+  /** Imported checklists. Built-in ones live in src/templates/ and are never stored. */
+  templates: { key: string; value: Template };
 }
 
 let dbPromise: Promise<IDBPDatabase<StoreWalkDB>> | undefined;
 
 function db() {
-  dbPromise ??= openDB<StoreWalkDB>("store-walk", 1, {
-    upgrade(d) {
-      d.createObjectStore("walks", { keyPath: "id" }).createIndex("startedAt", "startedAt");
+  dbPromise ??= openDB<StoreWalkDB>("store-walk", 2, {
+    upgrade(d, oldVersion) {
+      if (oldVersion < 1) d.createObjectStore("walks", { keyPath: "id" }).createIndex("startedAt", "startedAt");
+      if (oldVersion < 2) d.createObjectStore("templates", { keyPath: "id" });
     },
   });
   return dbPromise;
@@ -31,4 +34,18 @@ export async function listWalks(): Promise<Walk[]> {
 
 export async function deleteWalk(id: string): Promise<void> {
   await (await db()).delete("walks", id);
+}
+
+/** Adds an imported checklist; fails if one with the same id is already stored. */
+export async function addTemplate(template: Template): Promise<void> {
+  await (await db()).add("templates", template);
+}
+
+/** Imported checklists, by name. */
+export async function listTemplates(): Promise<Template[]> {
+  return (await (await db()).getAll("templates")).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function deleteTemplate(id: string): Promise<void> {
+  await (await db()).delete("templates", id);
 }
