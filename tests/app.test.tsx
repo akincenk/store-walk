@@ -115,4 +115,26 @@ describe("app", () => {
     expect(location.hash).toBe("");
   });
 
+  it("problem links move focus to the item and keep the walk open", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole("heading", { level: 2, name: "In progress" });
+    await startWalk(user, "Store closing");
+    const tills = screen.getByRole("group", { name: /Tills counted/ });
+    await user.click(within(tills).getByLabelText("No"));
+    await user.click(screen.getByRole("button", { name: "Finish walk" }));
+    const hash = location.hash;
+
+    await user.click(screen.getByRole("link", { name: /Add a note for "No": Tills counted/ }));
+    expect(document.activeElement).toBe(within(tills).getByLabelText(/Note/));
+    expect(location.hash).toBe(hash);
+
+    const unanswered = screen.getAllByRole("link", { name: /^Not answered:/ })[0];
+    unanswered.focus();
+    await user.keyboard("{Enter}");
+    const active = document.activeElement as HTMLInputElement;
+    expect(active.type).toBe("radio");
+    expect(active.closest("fieldset")?.querySelector("legend")?.textContent).toContain(unanswered.textContent!.replace("Not answered: ", ""));
+    expect(screen.getByRole("heading", { level: 1, name: "Store closing" })).toBeTruthy();
+  });
 });
