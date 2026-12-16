@@ -61,6 +61,8 @@ export function shortTime(iso: string): string {
 }
 
 export function newWalk(template: Template, store: string, by: string, now = new Date()): Walk {
+  // The CSV audit trail is only useful if it says where and who.
+  if (!store.trim() || !by.trim()) throw new Error("A walk needs a store and the name or initials of the person walking it.");
   return {
     id: crypto.randomUUID(),
     templateId: template.id,
