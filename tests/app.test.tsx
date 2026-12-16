@@ -62,4 +62,18 @@ describe("app", () => {
     const alarm = await screen.findByRole("group", { name: /Alarm disarmed/ });
     expect((within(alarm).getByLabelText("Yes") as HTMLInputElement).checked).toBe(true);
   });
+
+  it("does not start a walk when store or name is only spaces", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole("heading", { level: 2, name: "In progress" });
+    const before = (await listWalks()).length;
+    const store = screen.getByLabelText("Store") as HTMLInputElement;
+    await user.clear(store);
+    await user.type(store, "   ");
+    await user.click(screen.getByRole("button", { name: "Start" }));
+    expect(store.validity.patternMismatch).toBe(true);
+    expect(screen.getByRole("heading", { level: 2, name: "Start a walk" })).toBeTruthy();
+    expect((await listWalks()).length).toBe(before);
+  });
 });
