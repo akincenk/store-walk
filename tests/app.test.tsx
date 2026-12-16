@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App";
 import { listWalks } from "../src/db";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  history.replaceState(null, "", "/");
+});
 
 async function startWalk(user: ReturnType<typeof userEvent.setup>, checklist: string) {
   await user.selectOptions(screen.getByRole("combobox", { name: "Checklist" }), checklist);
@@ -62,4 +65,54 @@ describe("app", () => {
     const alarm = await screen.findByRole("group", { name: /Alarm disarmed/ });
     expect((within(alarm).getByLabelText("Yes") as HTMLInputElement).checked).toBe(true);
   });
+
+  it("keeps the open walk in the URL, so reload and browser Back work", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText(/No walks in progress|1 of 13 answered/);
+    await startWalk(user, "Store closing");
+    expect(location.hash).toMatch(/^#walk\/[0-9a-f-]{36}$/);
+
+    // Reload: a fresh App on the same URL opens the same walk.
+    cleanup();
+    render(<App />);
+    await screen.findByRole("heading", { level: 1, name: "Store closing" });
+
+    // Browser Back returns to the list, not out of the app.
+    history.back();
+    await screen.findByRole("heading", { level: 2, name: "In progress" });
+    expect(location.hash).toBe("");
+  });
+
+  it("Back to list does not add history entries", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole("heading", { level: 2, name: "In progress" });
+    const push = vi.spyOn(history, "pushState");
+    const replace = vi.spyOn(history, "replaceState");
+    await startWalk(user, "Store closing");
+    await user.click(screen.getByRole("button", { name: "Back to list" }));
+    await screen.findByRole("heading", { level: 2, name: "In progress" });
+    expect(location.hash).toBe("");
+    // Back to list stepped back to the list entry instead of adding one.
+    expect(push).toHaveBeenCalledOnce();
+    expect(replace).not.toHaveBeenCalled();
+    push.mockRestore();
+    replace.mockRestore();
+  });
+
+  it("opens the list for an unknown or malformed walk link", async () => {
+    history.replaceState(null, "", "/#walk/%E0");
+    render(<App />);
+    await screen.findByRole("heading", { level: 2, name: "In progress" });
+    cleanup();
+    history.replaceState(null, "", "/#walk/no-such-walk");
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText(/This walk was not found/);
+    await user.click(screen.getByRole("button", { name: "Back to list" }));
+    await screen.findByRole("heading", { level: 2, name: "In progress" });
+    expect(location.hash).toBe("");
+  });
+
 });
