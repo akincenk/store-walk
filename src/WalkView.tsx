@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { getWalk, saveWalk } from "./db";
 import { finish, problems, progress, setAnswer, type Answer, shortTime, type Problem, type Walk } from "./model";
 
@@ -46,6 +46,16 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
     onBack();
   }
 
+  // Move focus, not only the scroll position, so keyboard and screen reader users land on the item.
+  // Also keeps the URL on #walk/<id>; a plain hash jump would close the walk.
+  function goTo(e: MouseEvent, itemId: string) {
+    e.preventDefault();
+    const field = document.getElementById(`item-${itemId}`);
+    const target = field?.querySelector<HTMLElement>(current.answers[itemId] ? "textarea" : "input");
+    target?.focus();
+    field?.scrollIntoView?.({ block: "center" });
+  }
+
   const p = progress(current);
   return (
     <main>
@@ -67,7 +77,9 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
           <ul>
             {shown.map((pr) => (
               <li key={pr.itemId + pr.message}>
-                <a href={`#item-${pr.itemId}`}>{pr.message}</a>
+                <a href={`#item-${pr.itemId}`} onClick={(e) => goTo(e, pr.itemId)}>
+                  {pr.message}
+                </a>
               </li>
             ))}
           </ul>
