@@ -6,6 +6,9 @@ import { allItems, newWalk, progress, shortTime, type Template, type Walk } from
 import { builtInTemplates, parseImport } from "./templates";
 
 const LAST = "store-walk:last";
+// required alone lets a value of only spaces through, which newWalk trims to nothing.
+const NOT_BLANK = ".*\\S.*";
+const NOT_BLANK_HINT = "Type at least one letter or number, not only spaces.";
 
 export function Home({ onOpen }: { onOpen: (id: string) => void }) {
   const last = JSON.parse(localStorage.getItem(LAST) ?? "{}") as { store?: string; by?: string };
@@ -81,9 +84,9 @@ export function Home({ onOpen }: { onOpen: (id: string) => void }) {
           ))}
         </select>
         <label htmlFor="start-store">Store</label>
-        <input id="start-store" required value={store} onChange={(e) => setStore(e.target.value)} autoComplete="off" />
+        <input id="start-store" required pattern={NOT_BLANK} title={NOT_BLANK_HINT} value={store} onChange={(e) => setStore(e.target.value)} autoComplete="off" />
         <label htmlFor="start-by">Your name or initials</label>
-        <input id="start-by" required value={by} onChange={(e) => setBy(e.target.value)} autoComplete="off" />
+        <input id="start-by" required pattern={NOT_BLANK} title={NOT_BLANK_HINT} value={by} onChange={(e) => setBy(e.target.value)} autoComplete="off" />
         <button type="submit">Start</button>
       </form>
 

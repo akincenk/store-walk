@@ -27,6 +27,11 @@ describe("walk model", () => {
     expect(template.sections[0].items[0].text).toBe("Required one");
   });
 
+  it("refuses a walk without a store or a person", () => {
+    expect(() => newWalk(template, "   ", "CA", at)).toThrow(/needs a store/);
+    expect(() => newWalk(template, "Store 12", " \t ", at)).toThrow(/needs a store/);
+  });
+
   it("blocks finishing until required items are answered", () => {
     const w = newWalk(template, "S", "CA", at);
     expect(problems(w).map((p) => p.itemId)).toEqual(["a1"]);

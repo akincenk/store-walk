@@ -13,7 +13,7 @@ Shift leads and managers in small shops who walk the store at opening and closin
 
 - Two built-in checklists, Store opening (13 items) and Store closing (10 items), in `src/templates/`.
 - Your own checklists, imported from a JSON file in the app.
-- Every answer is saved to IndexedDB as soon as it is made. Closing the tab or reloading keeps the walk.
+- Every answer is saved to IndexedDB as soon as it is made. Closing the tab or reloading keeps the walk. The open walk is part of the address (`#walk/<id>`), so a reload keeps it open and the browser or phone Back button returns to the walk list.
 - Finishing is blocked, with a list of links to the items, when a required item is unanswered or a No answer has no note.
 - A finished walk is read-only. It keeps its own copy of the checklist, so later checklist changes do not alter it.
 - CSV export with one row per item: walk, store, who, start and finish time, section, item, answer, note, and when it was answered. Times are local with a UTC offset (`2026-11-18T06:05:09-08:00`). Text that a spreadsheet would run as a formula is written with a leading apostrophe.
