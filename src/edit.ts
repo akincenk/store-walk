@@ -1,6 +1,10 @@
 import { m } from "./i18n";
 import type { Item, Section, Template } from "./model";
 
+export type EditorMode = "new" | "copy" | "edit";
+/** Where the editor keeps unsaved work, in sessionStorage. */
+export const draftKey = (mode: EditorMode, id: string) => `store-walk:draft:${mode}:${id}`;
+
 export const newItem = (): Item => ({ id: crypto.randomUUID(), text: "", required: false });
 export const newSection = (): Section => ({ title: "", items: [newItem()] });
 export const blankTemplate = (): Template => ({ id: crypto.randomUUID(), name: "", sections: [newSection()] });

@@ -30,6 +30,8 @@ export const fr: Messages = {
   store: "Magasin",
   by: "Votre nom ou vos initiales",
   start: "Commencer",
+  walkNotSaved:
+    "La tournée n’a pas pu être enregistrée et n’a donc pas commencé. Libérez de l’espace sur l’appareil et réessayez.",
   notBlank: "Entrez au moins une lettre ou un chiffre, pas seulement des espaces.",
 
   checklistsHeading: "Vos listes de vérification",
@@ -101,6 +103,8 @@ export const fr: Messages = {
   walkLine: (store, by, started, finished) =>
     `${store}, ${by}, commencée le ${started}${finished ? `, terminée le ${finished}` : ""}.`,
   answered: (n, total) => `${plural(n, "réponse")} sur ${total}`,
+  answerNotSaved:
+    "Votre dernière modification n’a pas pu être enregistrée. La tournée ci-dessous montre ce qui est conservé sur cet appareil. Elle a peut-être été terminée dans un autre onglet, ou l’espace de stockage est plein.",
   beforeFinishing: "Avant de terminer\u00a0:",
   notAnswered: (item) => `Sans réponse\u00a0: ${item}`,
   noteForNo: (item) => `Ajoutez une note pour ${q("Non")}\u00a0: ${item}`,
@@ -112,6 +116,8 @@ export const fr: Messages = {
   finish: "Terminer la tournée",
   reading: (unit) => (unit ? `Mesure (${unit})` : "Mesure"),
   allowed: (range) => `Permis\u00a0: ${range}.`,
+  changeSign: "Changer le signe",
+  notNumber: "Entrez un nombre, par exemple 3,5 ou -18.",
   outOfRange: "Cette mesure est hors limites.",
   range: (min, max) =>
     min === undefined
@@ -156,6 +162,7 @@ export const fr: Messages = {
   cancel: "Annuler",
   confirmDiscard: "Abandonner vos modifications à cette liste?",
   nameTaken: (name) => `Une liste nommée ${q(name)} existe déjà. Choisissez un autre nom.`,
+  checklistNotSaved: "La liste n’a pas pu être enregistrée. Libérez de l’espace sur l’appareil et réessayez.",
   needsSection: "Ajoutez au moins une section.",
   emptySection: (title) => `La section ${q(title)} est vide. Ajoutez un élément ou retirez la section.`,
   needsRange: (item) => `Entrez un minimum ou un maximum permis pour ${q(item)}.`,

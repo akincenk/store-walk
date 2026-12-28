@@ -1,7 +1,7 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { BackupSection } from "./BackupSection";
 import { addTemplate, deleteTemplate, deleteWalk, listTemplates, listWalks, saveWalk } from "./db";
-import type { EditorMode } from "./Editor";
+import { draftKey, type EditorMode } from "./edit";
 import { FinishedSection } from "./FinishedSection";
 import { NOT_BLANK } from "./form";
 import { lang, LANGUAGES, m, setLang, type Lang } from "./i18n";
@@ -26,6 +26,8 @@ export function Home({
   const [by, setBy] = useState(last.by ?? "");
   const [imported, setImported] = useState<Template[]>([]);
   const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [startFailed, setStartFailed] = useState(false);
+  const starting = useRef(false);
   const templates = [...builtInTemplates, ...imported];
 
   const reload = () => listWalks().then(setWalks);
@@ -37,11 +39,19 @@ export function Home({
 
   async function start(e: FormEvent) {
     e.preventDefault();
+    if (starting.current) return; // a double tap must not start two walks
+    starting.current = true;
     const template = templates.find((t) => t.id === templateId) ?? templates[0];
     const walk = newWalk(localize(template), store, by);
     localStorage.setItem(LAST, JSON.stringify({ store: walk.store, by: walk.by }));
     void askToPersist(); // not awaited: Firefox waits for the person to answer
-    await saveWalk(walk);
+    try {
+      await saveWalk(walk);
+    } catch {
+      starting.current = false;
+      setStartFailed(true);
+      return;
+    }
     onOpen(walk.id);
   }
 
@@ -68,6 +78,7 @@ export function Home({
   async function removeTemplate(t: Template) {
     if (!confirm(m().confirmRemoveChecklist(localize(t).name))) return;
     await deleteTemplate(t.id);
+    sessionStorage.removeItem(draftKey("edit", t.id)); // or it would replace a later import with the same id
     if (templateId === t.id) setTemplateId(builtInTemplates[0].id);
     setImportMsg(null);
     await reloadTemplates();
@@ -116,6 +127,11 @@ export function Home({
           onChange={(e) => setBy(e.target.value)}
           autoComplete="off"
         />
+        {startFailed ? (
+          <p role="alert" className="problems">
+            {m().walkNotSaved}
+          </p>
+        ) : null}
         <button type="submit">{m().start}</button>
       </form>
 

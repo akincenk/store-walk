@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { NUMBER, parseNumber } from "./form";
 import { m } from "./i18n";
 import { rangeText, type AnswerRecord, type NumberRange } from "./model";
 
@@ -17,6 +18,13 @@ export function Reading({ range, answer, onReading, onNotApplicable }: Props) {
   const note = answer?.note ?? keptNote;
   const na = answer?.value === "na";
 
+  function type(next: string) {
+    setText(next);
+    const n = parseNumber(next);
+    if (n !== null) onReading(n, note);
+    else if (answer) clear();
+  }
+
   function clear() {
     setKeptNote(note);
     onReading(null, "");
@@ -28,17 +36,23 @@ export function Reading({ range, answer, onReading, onNotApplicable }: Props) {
         <label className="reading">
           {m().reading(range.unit)}
           <input
-            type="number"
-            step="any"
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            pattern={NUMBER}
+            title={m().notNumber}
             value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              const n = e.target.valueAsNumber;
-              if (Number.isFinite(n)) onReading(n, note);
-              else if (answer) clear();
-            }}
+            onChange={(e) => type(e.target.value)}
           />
         </label>
+        <button
+          type="button"
+          className="secondary"
+          aria-label={m().changeSign}
+          onClick={() => type(/^\s*[-\u2212]/.test(text) ? text.replace(/[-\u2212]/, "") : `-${text}`)}
+        >
+          +/−
+        </button>
         <label>
           <input
             type="checkbox"
@@ -55,6 +69,7 @@ export function Reading({ range, answer, onReading, onNotApplicable }: Props) {
       <p role="status">
         {m().allowed(rangeText(range))}
         {answer?.value === "no" ? ` ${m().outOfRange}` : ""}
+        {text && !na && parseNumber(text) === null ? ` ${m().notNumber}` : ""}
       </p>
     </>
   );
