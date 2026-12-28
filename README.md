@@ -37,6 +37,7 @@ Needs Node 22.12 or newer.
 npm install
 npm run dev        # development server, http://localhost:5173
 npm test           # unit and UI tests
+npm run test:e2e   # Playwright test of the built app; first run: npx playwright install chromium --only-shell
 npm run lint       # Oxlint and Prettier check
 npm run build      # type-check and build into dist/
 npm run preview    # serve the build; the service worker is only active in the build
