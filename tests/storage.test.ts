@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CSV_HEADER, csvField, summary, walksToCsv } from "../src/csv";
 import { deleteWalk, getWalk, listWalks, saveWalk } from "../src/db";
 import { finish, newWalk, setAnswer } from "../src/model";
@@ -61,4 +61,13 @@ describe("db", () => {
     await saveWalk(done);
     expect(await getWalk(done.id)).toEqual(done);
   });
+});
+
+it("saving a walk commits at once, so an answer given just before the page closes is kept (#34)", async () => {
+  const commit = vi.spyOn(IDBTransaction.prototype, "commit");
+  const walk = newWalk(opening, "Store 7", "CA");
+  await saveWalk(walk);
+  expect(commit).toHaveBeenCalledOnce();
+  expect(await getWalk(walk.id)).toEqual(walk);
+  commit.mockRestore();
 });
