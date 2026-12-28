@@ -45,6 +45,13 @@ export function editProblem(t: Template, existing: Template[]): string | null {
   if (t.sections.length === 0) return "Add at least one section.";
   const empty = t.sections.find((s) => s.items.length === 0);
   if (empty) return `Section "${empty.title.trim()}" has no items. Add an item or remove the section.`;
+  for (const { number, text } of t.sections.flatMap((s) => s.items)) {
+    if (!number) continue;
+    if (number.min === undefined && number.max === undefined) return `Enter a lowest or highest allowed number for "${text.trim()}".`;
+    if (number.min !== undefined && number.max !== undefined && number.min > number.max) {
+      return `The lowest allowed number for "${text.trim()}" is larger than the highest.`;
+    }
+  }
   return null;
 }
 
@@ -52,6 +59,13 @@ export function trimmed(t: Template): Template {
   return {
     ...t,
     name: t.name.trim(),
-    sections: t.sections.map((s) => ({ title: s.title.trim(), items: s.items.map((i) => ({ ...i, text: i.text.trim() })) })),
+    sections: t.sections.map((s) => ({
+      title: s.title.trim(),
+      items: s.items.map((i) => ({
+        ...i,
+        text: i.text.trim(),
+        ...(i.number ? { number: { ...i.number, unit: i.number.unit?.trim() } } : {}),
+      })),
+    })),
   };
 }

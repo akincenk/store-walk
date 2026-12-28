@@ -67,7 +67,7 @@ fieldset.flagged {
   gap: 0.4rem;
 }
 .check input,
-.choices input {
+.choices input:not([type="number"]) {
   width: 1.4rem;
   height: 1.4rem;
 }
@@ -85,6 +85,12 @@ summary {
 }
 button:disabled {
   opacity: 0.45;
+}
+.range {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  gap: 0.5rem;
 }
 .req {
   color: #555;

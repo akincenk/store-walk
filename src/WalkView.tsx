@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
+import { Reading } from "./Reading";
 import { getWalk, saveWalk } from "./db";
-import { finish, problems, progress, setAnswer, type Answer, shortTime, type Problem, type Walk } from "./model";
+import { finish, problems, progress, setAnswer, setReading, type Answer, shortTime, type Problem, type Walk } from "./model";
 
 const CHOICES: [Answer, string][] = [
   ["yes", "Yes"],
@@ -28,8 +29,7 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
   const current = walk;
   const locked = Boolean(current.finishedAt);
 
-  async function update(itemId: string, value: Answer, note: string) {
-    const next = setAnswer(current, itemId, value, note);
+  async function update(next: Walk) {
     setWalk(next);
     if (shown.length) setShown(problems(next));
     await saveWalk(next);
@@ -98,6 +98,14 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
                   {item.text}
                   {item.required ? <span className="req"> (required)</span> : null}
                 </legend>
+                {item.number ? (
+                  <Reading
+                    range={item.number}
+                    answer={a}
+                    onReading={(reading, note) => update(setReading(current, item.id, reading, note))}
+                    onNotApplicable={(note) => update(setAnswer(current, item.id, "na", note))}
+                  />
+                ) : (
                 <div className="choices">
                   {CHOICES.map(([value, label]) => (
                     <label key={value}>
@@ -106,16 +114,23 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
                         name={item.id}
                         value={value}
                         checked={a?.value === value}
-                        onChange={() => update(item.id, value, a?.note ?? "")}
+                        onChange={() => update(setAnswer(current, item.id, value, a?.note ?? ""))}
                       />
                       {label}
                     </label>
                   ))}
                 </div>
+                )}
                 {a ? (
                   <label className="note">
-                    Note{a.value === "no" ? " (needed for No)" : ""}
-                    <textarea value={a.note} rows={2} onChange={(e) => update(item.id, a.value, e.target.value)} />
+                    Note{a.value === "no" ? (item.number ? " (needed, out of range)" : " (needed for No)") : ""}
+                    <textarea value={a.note} rows={2} onChange={(e) =>
+                      update(
+                        a.reading === undefined
+                          ? setAnswer(current, item.id, a.value, e.target.value)
+                          : setReading(current, item.id, a.reading, e.target.value),
+                      )
+                    } />
                   </label>
                 ) : null}
               </fieldset>

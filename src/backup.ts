@@ -1,4 +1,4 @@
-import { localIso, type Answer, type AnswerRecord, type Template, type Walk } from "./model";
+import { inRange, localIso, type Answer, type AnswerRecord, type Template, type Walk } from "./model";
 import { isObject, isText, validateTemplate } from "./templates";
 
 const FORMAT = "store-walk-backup";
@@ -33,12 +33,19 @@ function validateWalk(data: unknown): Walk {
     sections: data.sections,
   });
   if (!isObject(data.answers)) throw new Error("it has no answers list.");
-  const items = new Set(sections.flatMap((s) => s.items.map((i) => i.id)));
+  const items = new Map(sections.flatMap((s) => s.items.map((i) => [i.id, i])));
   const answers = Object.entries(data.answers).map(([itemId, a]): [string, AnswerRecord] => {
-    if (!items.has(itemId) || !isObject(a) || !ANSWERS.includes(a.value) || typeof a.note !== "string" || !isTime(a.at)) {
+    const item = items.get(itemId);
+    if (!item || !isObject(a) || !ANSWERS.includes(a.value) || typeof a.note !== "string" || !isTime(a.at)) {
       throw new Error(`its answer for item "${itemId}" is not valid.`);
     }
-    return [itemId, { value: a.value as Answer, note: a.note, at: a.at }];
+    const answer = { value: a.value as Answer, note: a.note, at: a.at };
+    if (!item.number || answer.value === "na") return [itemId, answer];
+    const reading = a.reading;
+    if (typeof reading !== "number" || !Number.isFinite(reading) || inRange(reading, item.number) !== (answer.value === "yes")) {
+      throw new Error(`its reading for item "${itemId}" is not valid.`);
+    }
+    return [itemId, { ...answer, reading }];
   });
   return {
     id: data.id,

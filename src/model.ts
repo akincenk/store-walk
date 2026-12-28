@@ -1,10 +1,19 @@
 export type Answer = "yes" | "no" | "na";
 
+/** Allowed range of a reading; at least one end is set. */
+export interface NumberRange {
+  min?: number;
+  max?: number;
+  unit?: string;
+}
+
 export interface Item {
   id: string;
   text: string;
   /** Required items must be answered before a walk can be finished. */
   required?: boolean;
+  /** Set for a reading such as a fridge temperature: the answer is a number, not Yes or No. */
+  number?: NumberRange;
 }
 
 export interface Section {
@@ -19,7 +28,9 @@ export interface Template {
 }
 
 export interface AnswerRecord {
+  /** For a reading: yes is inside the range, no is outside it. */
   value: Answer;
+  reading?: number;
   note: string;
   /** Local time with offset, when the answer was last changed. */
   at: string;
@@ -84,8 +95,31 @@ export function allItems(walk: Pick<Walk, "sections">): Item[] {
 /** Returns a new walk with the answer set. A finished walk is never changed. */
 export function setAnswer(walk: Walk, itemId: string, value: Answer, note: string, now = new Date()): Walk {
   if (walk.finishedAt) throw new Error("This walk is finished and can no longer be changed.");
-  if (!allItems(walk).some((i) => i.id === itemId)) throw new Error(`Unknown item: ${itemId}`);
+  const item = allItems(walk).find((i) => i.id === itemId);
+  if (!item) throw new Error(`Unknown item: ${itemId}`);
+  if (item.number && value !== "na") throw new Error(`This item needs a reading: ${itemId}`);
   return { ...walk, answers: { ...walk.answers, [itemId]: { value, note, at: localIso(now) } } };
+}
+
+export function inRange(reading: number, { min = -Infinity, max = Infinity }: NumberRange): boolean {
+  return reading >= min && reading <= max;
+}
+
+/** "0 to 4 °C", "at most -18 °C" or "at least 60 °C". */
+export function rangeText({ min, max, unit }: NumberRange): string {
+  const range = min === undefined ? `at most ${max}` : max === undefined ? `at least ${min}` : `${min} to ${max}`;
+  return unit ? `${range} ${unit}` : range;
+}
+
+/** Returns a new walk with the reading set, or with the answer removed when the field was emptied. */
+export function setReading(walk: Walk, itemId: string, reading: number | null, note: string, now = new Date()): Walk {
+  if (walk.finishedAt) throw new Error("This walk is finished and can no longer be changed.");
+  const range = allItems(walk).find((i) => i.id === itemId)?.number;
+  if (!range) throw new Error(`Not a reading: ${itemId}`);
+  const answers = { ...walk.answers };
+  if (reading === null) delete answers[itemId];
+  else answers[itemId] = { value: inRange(reading, range) ? "yes" : "no", reading, note, at: localIso(now) };
+  return { ...walk, answers };
 }
 
 export function progress(walk: Walk): { answered: number; total: number } {
@@ -99,7 +133,7 @@ export function problems(walk: Walk): Problem[] {
   for (const item of allItems(walk)) {
     const a = walk.answers[item.id];
     if (!a && item.required) out.push({ itemId: item.id, message: `Not answered: ${item.text}` });
-    if (a?.value === "no" && !a.note.trim()) out.push({ itemId: item.id, message: `Add a note for "No": ${item.text}` });
+    if (a?.value === "no" && !a.note.trim()) out.push({ itemId: item.id, message: `Add a note for ${item.number ? "the reading out of range" : '"No"'}: ${item.text}` });
   }
   return out;
 }

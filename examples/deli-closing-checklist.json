@@ -5,7 +5,8 @@
     {
       "title": "Food safety",
       "items": [
-        { "id": "deli-temps", "text": "Display case and walk-in temperatures written on the log sheet", "required": true },
+        { "id": "deli-case", "text": "Display case temperature", "required": true, "number": { "min": 0, "max": 4, "unit": "°C" } },
+        { "id": "deli-freezer", "text": "Walk-in freezer temperature", "required": true, "number": { "max": -18, "unit": "°C" } },
         { "id": "deli-wrap", "text": "Opened meats and cheeses wrapped, labelled and dated", "required": true },
         { "id": "deli-waste", "text": "Out-of-date product pulled and entered as waste", "required": true }
       ]

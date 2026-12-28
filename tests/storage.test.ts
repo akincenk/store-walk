@@ -29,7 +29,7 @@ describe("csv", () => {
     expect(lines).toHaveLength(1 + 13);
     const float = lines.find((l) => l.includes(",open-float,"))!;
     expect(float).toContain(',yes,no,"Till 2 short $5, recounted",');
-    expect(lines.find((l) => l.includes(",open-alarm,"))).toMatch(/,yes,,,$/);
+    expect(lines.find((l) => l.includes(",open-alarm,"))).toMatch(/,yes,,,,$/);
   });
 
   it("counts answers for the walk list", () => {
