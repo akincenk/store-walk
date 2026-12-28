@@ -1,4 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { BackupSection } from "./BackupSection";
 import { summary, walksToCsv } from "./csv";
 import { addTemplate, deleteTemplate, deleteWalk, listTemplates, listWalks, saveWalk } from "./db";
 import { downloadText } from "./download";
@@ -173,6 +174,8 @@ export function Home({ onOpen, onEdit }: { onOpen: (id: string) => void; onEdit:
           })}
         </ul>
       </section>
+
+      <BackupSection onRestored={() => Promise.all([reload(), reloadTemplates()])} />
     </main>
   );
 }

@@ -1,5 +1,8 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import type { Backup } from "./backup";
+import { copyName, sameName } from "./edit";
 import type { Template, Walk } from "./model";
+import { builtInTemplates } from "./templates";
 
 interface StoreWalkDB extends DBSchema {
   walks: { key: string; value: Walk; indexes: { startedAt: string } };
@@ -57,4 +60,25 @@ export async function listTemplates(): Promise<Template[]> {
 
 export async function deleteTemplate(id: string): Promise<void> {
   await (await db()).delete("templates", id);
+}
+
+/** Adds what is missing from a backup in one transaction; anything with an id already on the device is left alone. */
+export async function restore({ templates, walks }: Backup): Promise<{ templates: number; walks: number }> {
+  const tx = (await db()).transaction(["templates", "walks"], "readwrite");
+  const known = [...builtInTemplates, ...(await tx.objectStore("templates").getAll())];
+  const added = { templates: 0, walks: 0 };
+  for (const t of templates) {
+    if (known.some((k) => k.id === t.id)) continue;
+    const next = known.some((k) => sameName(k.name, t.name)) ? { ...t, name: copyName(t.name, known) } : t;
+    await tx.objectStore("templates").add(next);
+    known.push(next);
+    added.templates++;
+  }
+  for (const w of walks) {
+    if (await tx.objectStore("walks").getKey(w.id)) continue;
+    await tx.objectStore("walks").add(w);
+    added.walks++;
+  }
+  await tx.done;
+  return added;
 }
