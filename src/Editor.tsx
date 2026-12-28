@@ -13,6 +13,7 @@ import {
 } from "./edit";
 import { NOT_BLANK, NOT_BLANK_HINT } from "./form";
 import type { Item, NumberRange, Section, Template } from "./model";
+import { ScreenHeading } from "./ScreenHeading";
 import { builtInTemplates, validateTemplate } from "./templates";
 
 export type EditorMode = "new" | "copy" | "edit";
@@ -115,7 +116,7 @@ export function Editor({ mode, id, onBack }: { mode: EditorMode; id: string; onB
 
   return (
     <main>
-      <h1>{mode === "edit" ? "Edit checklist" : "New checklist"}</h1>
+      <ScreenHeading>{mode === "edit" ? "Edit checklist" : "New checklist"}</ScreenHeading>
       {restored ? <p role="status">Your unsaved changes were restored.</p> : null}
       <form onSubmit={save}>
         <label htmlFor="checklist-name">Checklist name</label>

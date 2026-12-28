@@ -40,6 +40,10 @@ button.secondary {
   background: #fff;
   color: #1d4ed8;
 }
+/* Not a control: focus is only moved here to announce a new screen. */
+h1:focus {
+  outline: none;
+}
 :focus-visible {
   outline: 3px solid #b45309;
   outline-offset: 2px;

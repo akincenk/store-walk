@@ -1,5 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import { Reading } from "./Reading";
+import { ScreenHeading } from "./ScreenHeading";
 import { getWalk, saveWalk } from "./db";
 import {
   finish,
@@ -52,7 +54,7 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
 
   async function tryFinish() {
     const blocking = problems(current);
-    setShown(blocking);
+    flushSync(() => setShown(blocking)); // the list has to be on the page before it can take focus
     if (blocking.length) {
       document.getElementById("problems")?.focus();
       return;
@@ -77,7 +79,7 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
       <button className="secondary" onClick={onBack}>
         Back to list
       </button>
-      <h1>{current.templateName}</h1>
+      <ScreenHeading>{current.templateName}</ScreenHeading>
       <p>
         {current.store}, {current.by}, started {shortTime(current.startedAt)}
         {locked ? `, finished ${shortTime(current.finishedAt!)}` : ""}.

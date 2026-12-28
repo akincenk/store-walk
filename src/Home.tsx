@@ -5,6 +5,7 @@ import type { EditorMode } from "./Editor";
 import { FinishedSection } from "./FinishedSection";
 import { NOT_BLANK, NOT_BLANK_HINT } from "./form";
 import { allItems, newWalk, progress, shortTime, type Template, type Walk } from "./model";
+import { ScreenHeading } from "./ScreenHeading";
 import { askToPersist, StorageWarning } from "./StorageWarning";
 import { builtInTemplates, parseImport } from "./templates";
 
@@ -82,7 +83,7 @@ export function Home({
 
   return (
     <main>
-      <h1>store-walk</h1>
+      <ScreenHeading>store-walk</ScreenHeading>
       {walks?.length ? <StorageWarning /> : null}
       <form onSubmit={start} aria-labelledby="start-heading">
         <h2 id="start-heading">Start a walk</h2>
