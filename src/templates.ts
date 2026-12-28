@@ -1,5 +1,6 @@
 import closing from "./templates/closing.json";
 import opening from "./templates/opening.json";
+import { hasName } from "./edit";
 import { lang, LANGUAGES, type Lang } from "./i18n";
 import type { Item, NumberRange, Template, Translation } from "./model";
 
@@ -134,7 +135,8 @@ export function parseImport(text: string, existing: Template[]): Template {
       `A checklist with id "${t.id}" already exists (${sameId.name}). Change "id" in the file to import it as a new checklist.`,
     );
   }
-  const sameName = existing.find((e) => e.name.trim().toLowerCase() === t.name.trim().toLowerCase());
+  const names = [t.name, ...Object.values(t.translations ?? {}).flatMap((tr) => tr.name ?? [])];
+  const sameName = existing.find((e) => names.some((n) => hasName(e, n)));
   if (sameName) throw new Error(`A checklist named "${sameName.name}" already exists. Change "name" in the file.`);
   return t;
 }

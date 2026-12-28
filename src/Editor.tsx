@@ -32,7 +32,7 @@ export function Editor({ mode, id, onBack }: { mode: EditorMode; id: string; onB
   useEffect(() => {
     void listTemplates().then((own) => {
       const all = [...builtInTemplates, ...own];
-      setExisting(all.map((t) => localize(t)));
+      setExisting(all);
       setManyLanguages(mode === "edit" && Object.keys(own.find((t) => t.id === id)?.translations ?? {}).length > 0);
       const saved = sessionStorage.getItem(key);
       setRestored(saved !== null);

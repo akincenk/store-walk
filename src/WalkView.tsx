@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Reading } from "./Reading";
 import { ScreenHeading } from "./ScreenHeading";
@@ -8,6 +8,7 @@ import {
   answerOf,
   finish,
   problems,
+  sameAnswers,
   progress,
   setAnswer,
   setReading,
@@ -26,14 +27,26 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
   const [reads, setReads] = useState(0);
   const [notSaved, setNotSaved] = useState(false);
 
+  const onScreen = useRef<Walk | null>(null);
+  const changes = useRef(0);
+
+  function show(w: Walk | null) {
+    onScreen.current = w;
+    setWalk(w);
+  }
+
   useEffect(() => {
-    const load = () =>
-      void getWalk(id).then((w) => {
-        setWalk(w ?? null);
-        setReads((n) => n + 1);
-      });
-    const onVisible = () => document.visibilityState === "visible" && load();
-    load();
+    async function load() {
+      const before = changes.current;
+      const w = (await getWalk(id)) ?? null;
+      if (changes.current !== before) return load(); // answered while reading: this copy is already old
+      // Nothing new: leave the screen alone, with its focus and any half-typed text.
+      if (w && onScreen.current && sameAnswers(w, onScreen.current)) return;
+      show(w);
+      setReads((n) => n + 1);
+    }
+    const onVisible = () => document.visibilityState === "visible" && void load();
+    void load();
     document.addEventListener("visibilitychange", onVisible); // another tab may have changed the walk
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [id]);
@@ -58,15 +71,16 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
   /** Shows the change at once, then stores it; when it cannot be stored the screen goes back to what is. */
   async function update(change: (w: Walk) => Walk): Promise<boolean> {
     const next = change(current);
-    setWalk(next);
+    changes.current++;
+    show(next);
     if (shown.length) setShown(problems(next));
     try {
-      await updateWalk(id, change);
+      await updateWalk(current, change);
       setNotSaved(false);
       return true;
     } catch {
       setNotSaved(true);
-      setWalk((await getWalk(id)) ?? null);
+      show((await getWalk(id)) ?? null);
       setReads((n) => n + 1);
       return false;
     }

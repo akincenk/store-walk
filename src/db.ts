@@ -1,6 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import type { Backup } from "./backup";
-import { copyName, sameName } from "./edit";
+import { copyName, hasName } from "./edit";
+import { applyPending, forgetPending, notePending, pendingWalks } from "./journal";
 import { localIso, type Template, type Walk } from "./model";
 import { builtInTemplates } from "./templates";
 
@@ -18,6 +19,19 @@ function db() {
       if (oldVersion < 1) d.createObjectStore("walks", { keyPath: "id" }).createIndex("startedAt", "startedAt");
       if (oldVersion < 2) d.createObjectStore("templates", { keyPath: "id" });
     },
+  }).then(async (d) => {
+    // Before anything is read: answers a closed page could not store any more.
+    for (const { key, id } of pendingWalks()) {
+      try {
+        const tx = d.transaction("walks", "readwrite");
+        const stored = await tx.store.get(id);
+        if (stored) await Promise.all([tx.store.put(applyPending(stored, key)), tx.done]);
+        forgetPending(key);
+      } catch {
+        // Storage may be full. The app must still open; the next start tries again.
+      }
+    }
+    return d;
   });
   return dbPromise;
 }
@@ -34,13 +48,18 @@ export async function saveWalk(walk: Walk): Promise<void> {
  * Applies a change to the walk as it is stored now, not as a screen last saw it. Another tab may have
  * answered, finished or deleted it since; a change that no longer fits throws and nothing is written.
  */
-export async function updateWalk(id: string, change: (stored: Walk) => Walk): Promise<void> {
-  const tx = (await db()).transaction("walks", "readwrite", { durability: "strict" });
-  const stored = await tx.store.get(id);
-  if (!stored) throw new Error(`Walk is gone: ${id}`);
-  const put = tx.store.put(change(stored));
-  tx.commit(); // as in saveWalk
-  await Promise.all([put, tx.done]);
+export async function updateWalk(onScreen: Walk, change: (w: Walk) => Walk): Promise<void> {
+  const settled = notePending(onScreen, change(onScreen));
+  try {
+    const tx = (await db()).transaction("walks", "readwrite", { durability: "strict" });
+    const stored = await tx.store.get(onScreen.id);
+    if (!stored) throw new Error(`Walk is gone: ${onScreen.id}`);
+    const put = tx.store.put(change(stored));
+    tx.commit(); // as in saveWalk
+    await Promise.all([put, tx.done]);
+  } finally {
+    settled();
+  }
 }
 
 export async function getWalk(id: string): Promise<Walk | undefined> {
@@ -98,7 +117,7 @@ export async function restore({ templates, walks }: Backup): Promise<{ templates
   const added = { templates: 0, walks: 0 };
   for (const t of templates) {
     if (known.some((k) => k.id === t.id)) continue;
-    const next = known.some((k) => sameName(k.name, t.name)) ? { ...t, name: copyName(t.name, known) } : t;
+    const next = known.some((k) => hasName(k, t.name)) ? { ...t, name: copyName(t.name, known) } : t;
     await tx.objectStore("templates").add(next);
     known.push(next);
     added.templates++;
