@@ -3,6 +3,7 @@ import { listTemplates, saveTemplate } from "./db";
 import {
   blankTemplate,
   copyTemplate,
+  draftKey,
   editProblem,
   itemTarget,
   moveItem,
@@ -10,18 +11,17 @@ import {
   newItem,
   newSection,
   trimmed,
+  type EditorMode,
 } from "./edit";
-import { NOT_BLANK } from "./form";
+import { NOT_BLANK, NUMBER, parseNumber } from "./form";
 import { m } from "./i18n";
 import type { Item, NumberRange, Section, Template } from "./model";
 import { ScreenHeading } from "./ScreenHeading";
 import { builtInTemplates, localize, validateTemplate } from "./templates";
 
-export type EditorMode = "new" | "copy" | "edit";
-
 export function Editor({ mode, id, onBack }: { mode: EditorMode; id: string; onBack: () => void }) {
   // Unsaved work outlives a reload or the phone's Back button, until it is saved or discarded.
-  const draftKey = `store-walk:draft:${mode}:${id}`;
+  const key = draftKey(mode, id);
   const [existing, setExisting] = useState<Template[]>([]);
   const [draft, setDraft] = useState<Template | null | undefined>(undefined);
   const [manyLanguages, setManyLanguages] = useState(false);
@@ -34,14 +34,14 @@ export function Editor({ mode, id, onBack }: { mode: EditorMode; id: string; onB
       const all = [...builtInTemplates, ...own];
       setExisting(all.map((t) => localize(t)));
       setManyLanguages(mode === "edit" && Object.keys(own.find((t) => t.id === id)?.translations ?? {}).length > 0);
-      const saved = sessionStorage.getItem(draftKey);
+      const saved = sessionStorage.getItem(key);
       setRestored(saved !== null);
       if (saved !== null) return setDraft(JSON.parse(saved) as Template);
       if (mode === "new") return setDraft(blankTemplate());
       const source = (mode === "copy" ? all : own).find((t) => t.id === id);
       setDraft(source ? (mode === "copy" ? copyTemplate(localize(source), all) : localize(source)) : null);
     });
-  }, [draftKey, mode, id]);
+  }, [key, mode, id]);
 
   // Moving or removing a row would otherwise drop keyboard focus to the top of the page.
   useEffect(() => {
@@ -67,7 +67,7 @@ export function Editor({ mode, id, onBack }: { mode: EditorMode; id: string; onB
 
   function change(next: Template, focusId?: string) {
     focusNext.current = focusId ?? null;
-    sessionStorage.setItem(draftKey, JSON.stringify(next));
+    sessionStorage.setItem(key, JSON.stringify(next));
     setDraft(next);
     setProblem(null);
   }
@@ -105,14 +105,19 @@ export function Editor({ mode, id, onBack }: { mode: EditorMode; id: string; onB
     const found = editProblem(t, existing);
     setProblem(found);
     if (found) return;
-    await saveTemplate(validateTemplate(trimmed(t)));
-    sessionStorage.removeItem(draftKey);
+    try {
+      await saveTemplate(validateTemplate(trimmed(t)));
+    } catch {
+      setProblem(m().checklistNotSaved);
+      return;
+    }
+    sessionStorage.removeItem(key);
     onBack();
   }
 
   function cancel() {
-    if (sessionStorage.getItem(draftKey) !== null && !confirm(m().confirmDiscard)) return;
-    sessionStorage.removeItem(draftKey);
+    if (sessionStorage.getItem(key) !== null && !confirm(m().confirmDiscard)) return;
+    sessionStorage.removeItem(key);
     onBack();
   }
 
@@ -305,13 +310,14 @@ function RangeFields({
     <label>
       {label}
       <input
-        type="number"
-        step="any"
+        inputMode="text"
+        pattern={NUMBER}
+        title={m().notNumber}
+        autoComplete="off"
         aria-label={m().fieldOfItem(label, ...at)}
         defaultValue={range[name]}
         onChange={(e) => {
-          const n = e.target.valueAsNumber;
-          onChange({ ...range, [name]: Number.isNaN(n) ? undefined : n });
+          onChange({ ...range, [name]: parseNumber(e.target.value) ?? undefined });
         }}
       />
     </label>

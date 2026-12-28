@@ -1,4 +1,4 @@
-import { allItems, type Walk } from "./model";
+import { allItems, answerOf, type Walk } from "./model";
 
 export const CSV_HEADER = [
   "walk_id",
@@ -33,7 +33,7 @@ export function walksToCsv(walks: Walk[]): string {
   for (const w of walks) {
     for (const section of w.sections) {
       for (const item of section.items) {
-        const a = w.answers[item.id];
+        const a = answerOf(w, item.id);
         rows.push([
           w.id,
           w.templateName,
@@ -60,7 +60,7 @@ export function walksToCsv(walks: Walk[]): string {
 export function summary(walk: Walk): { yes: number; no: number; na: number; open: number } {
   const s = { yes: 0, no: 0, na: 0, open: 0 };
   for (const item of allItems(walk)) {
-    const a = walk.answers[item.id];
+    const a = answerOf(walk, item.id);
     if (a) s[a.value]++;
     else s.open++;
   }

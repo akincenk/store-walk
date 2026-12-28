@@ -105,6 +105,11 @@ export function allItems(walk: Pick<Walk, "sections">): Item[] {
   return walk.sections.flatMap((s) => s.items);
 }
 
+/** Item ids come from imported files, so an id such as "constructor" must not find an inherited property. */
+export function answerOf(walk: Walk, itemId: string): AnswerRecord | undefined {
+  return Object.hasOwn(walk.answers, itemId) ? walk.answers[itemId] : undefined;
+}
+
 /** Returns a new walk with the answer set. A finished walk is never changed. */
 export function setAnswer(walk: Walk, itemId: string, value: Answer, note: string, now = new Date()): Walk {
   if (walk.finishedAt) throw new Error("This walk is finished and can no longer be changed.");
@@ -129,22 +134,24 @@ export function setReading(walk: Walk, itemId: string, reading: number | null, n
   if (walk.finishedAt) throw new Error("This walk is finished and can no longer be changed.");
   const range = allItems(walk).find((i) => i.id === itemId)?.number;
   if (!range) throw new Error(`Not a reading: ${itemId}`);
-  const answers = { ...walk.answers };
-  if (reading === null) delete answers[itemId];
-  else answers[itemId] = { value: inRange(reading, range) ? "yes" : "no", reading, note, at: localIso(now) };
-  return { ...walk, answers };
+  if (reading === null) {
+    const { [itemId]: _removed, ...answers } = walk.answers;
+    return { ...walk, answers };
+  }
+  const answer: AnswerRecord = { value: inRange(reading, range) ? "yes" : "no", reading, note, at: localIso(now) };
+  return { ...walk, answers: { ...walk.answers, [itemId]: answer } };
 }
 
 export function progress(walk: Walk): { answered: number; total: number } {
   const items = allItems(walk);
-  return { answered: items.filter((i) => walk.answers[i.id]).length, total: items.length };
+  return { answered: items.filter((i) => answerOf(walk, i.id)).length, total: items.length };
 }
 
 /** Everything that blocks finishing: unanswered required items and "no" answers without a note. */
 export function problems(walk: Walk): Problem[] {
   const out: Problem[] = [];
   for (const item of allItems(walk)) {
-    const a = walk.answers[item.id];
+    const a = answerOf(walk, item.id);
     if (!a && item.required) out.push({ itemId: item.id, message: m().notAnswered(item.text) });
     if (a?.value === "no" && !a.note.trim())
       out.push({

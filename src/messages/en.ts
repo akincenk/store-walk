@@ -24,6 +24,7 @@ export const en = {
   store: "Store",
   by: "Your name or initials",
   start: "Start",
+  walkNotSaved: "The walk could not be saved, so it was not started. Free some space on the device and try again.",
   notBlank: "Type at least one letter or number, not only spaces.",
 
   checklistsHeading: "Your checklists",
@@ -100,6 +101,8 @@ export const en = {
   walkLine: (store: string, by: string, started: string, finished: string | null) =>
     `${store}, ${by}, started ${started}${finished ? `, finished ${finished}` : ""}.`,
   answered: (n: number, total: number) => `${n} of ${total} answered`,
+  answerNotSaved:
+    "Your last change could not be saved. The walk below shows what is stored on this device. It may have been finished in another tab, or storage may be full.",
   beforeFinishing: "Before finishing:",
   notAnswered: (item: string) => `Not answered: ${item}`,
   noteForNo: (item: string) => `Add a note for "No": ${item}`,
@@ -111,6 +114,8 @@ export const en = {
   finish: "Finish walk",
   reading: (unit?: string) => (unit ? `Reading (${unit})` : "Reading"),
   allowed: (range: string) => `Allowed: ${range}.`,
+  changeSign: "Change the sign",
+  notNumber: "Enter a number, such as 3.5 or -18.",
   outOfRange: "This reading is out of range.",
   range: (min?: number, max?: number) =>
     min === undefined ? `at most ${max}` : max === undefined ? `at least ${min}` : `${min} to ${max}`,
@@ -150,6 +155,7 @@ export const en = {
   cancel: "Cancel",
   confirmDiscard: "Discard your changes to this checklist?",
   nameTaken: (name: string) => `A checklist named "${name}" already exists. Choose another name.`,
+  checklistNotSaved: "The checklist could not be saved. Free some space on the device and try again.",
   needsSection: "Add at least one section.",
   emptySection: (title: string) => `Section "${title}" has no items. Add an item or remove the section.`,
   needsRange: (item: string) => `Enter a lowest or highest allowed number for "${item}".`,

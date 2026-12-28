@@ -40,14 +40,18 @@ export function FinishedSection({ walks, onOpen, onChanged }: Props) {
             <select id="filter-store" value={filter.store} onChange={(e) => set({ store: e.target.value })}>
               <option value="">{m().allStores}</option>
               {distinct(all.map((w) => w.store)).map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>
+                  {s}
+                </option>
               ))}
             </select>
             <label htmlFor="filter-checklist">{m().filterChecklist}</label>
             <select id="filter-checklist" value={filter.checklist} onChange={(e) => set({ checklist: e.target.value })}>
               <option value="">{m().allChecklists}</option>
               {distinct(all.map((w) => w.templateName)).map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>
+                  {s}
+                </option>
               ))}
             </select>
             <label htmlFor="filter-from">{m().filterFrom}</label>

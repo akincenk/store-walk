@@ -1,5 +1,6 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { Editor, type EditorMode } from "./Editor";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Editor } from "./Editor";
+import type { EditorMode } from "./edit";
 import { Home } from "./Home";
 import { lang, onLangChange } from "./i18n";
 import { UpdateBanner } from "./update";
@@ -23,8 +24,13 @@ export function App() {
   useSyncExternalStore(onLangChange, lang); // every screen reads its texts while rendering
   const [hash, setHash] = useState(location.hash);
 
+  const leaving = useRef(false);
+
   useEffect(() => {
-    const sync = () => setHash(location.hash);
+    const sync = () => {
+      leaving.current = false;
+      setHash(location.hash);
+    };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
@@ -37,6 +43,9 @@ export function App() {
   function back() {
     // Opened from the list in this tab: step back, so the history does not grow list, walk, list, walk.
     if ((history.state as { opened?: string } | null)?.opened === hash) {
+      // The screen changes only when the browser is done; a second tap before that would leave the app.
+      if (leaving.current) return;
+      leaving.current = true;
       history.back();
     } else {
       history.replaceState(null, "", location.pathname + location.search);
@@ -49,7 +58,7 @@ export function App() {
     <>
       <UpdateBanner />
       {route?.view === "walk" ? (
-        <WalkView id={route.id} onBack={back} />
+        <WalkView key={route.id} id={route.id} onBack={back} />
       ) : route ? (
         <Editor key={hash} mode={route.mode} id={route.id} onBack={back} />
       ) : (

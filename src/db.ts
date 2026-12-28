@@ -30,6 +30,19 @@ export async function saveWalk(walk: Walk): Promise<void> {
   await Promise.all([put, tx.done]);
 }
 
+/**
+ * Applies a change to the walk as it is stored now, not as a screen last saw it. Another tab may have
+ * answered, finished or deleted it since; a change that no longer fits throws and nothing is written.
+ */
+export async function updateWalk(id: string, change: (stored: Walk) => Walk): Promise<void> {
+  const tx = (await db()).transaction("walks", "readwrite", { durability: "strict" });
+  const stored = await tx.store.get(id);
+  if (!stored) throw new Error(`Walk is gone: ${id}`);
+  const put = tx.store.put(change(stored));
+  tx.commit(); // as in saveWalk
+  await Promise.all([put, tx.done]);
+}
+
 export async function getWalk(id: string): Promise<Walk | undefined> {
   return (await db()).get("walks", id);
 }
@@ -51,8 +64,12 @@ export async function deleteWalks(ids: string[]): Promise<void> {
 /** Notes that finished walks were written to a file. Open walks can still change, so they are never marked. */
 export async function markExported(walks: Walk[], now = new Date()): Promise<void> {
   const tx = (await db()).transaction("walks", "readwrite");
-  const finished = walks.filter((w) => w.finishedAt);
-  await Promise.all([...finished.map((w) => tx.store.put({ ...w, exportedAt: localIso(now) })), tx.done]);
+  for (const { id } of walks) {
+    // Read again: a list on screen may still show a walk that another tab has deleted.
+    const stored = await tx.store.get(id);
+    if (stored?.finishedAt) await tx.store.put({ ...stored, exportedAt: localIso(now) });
+  }
+  await tx.done;
 }
 
 /** Adds an imported checklist; fails if one with the same id is already stored. */
