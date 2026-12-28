@@ -43,7 +43,8 @@ describe("parseImport", () => {
   });
 
   it("explains bad files", () => {
-    const bad = (data: unknown) => () => parseImport(typeof data === "string" ? data : JSON.stringify(data), builtInTemplates);
+    const bad = (data: unknown) => () =>
+      parseImport(typeof data === "string" ? data : JSON.stringify(data), builtInTemplates);
     expect(bad("{ not json")).toThrow(/not valid JSON/);
     expect(bad(null)).toThrow(/non-empty id and name/);
     expect(bad({ ...pharmacy, id: "  " })).toThrow(/non-empty id and name/);
@@ -52,9 +53,20 @@ describe("parseImport", () => {
     expect(bad({ ...pharmacy, sections: [{ title: "A", items: [{ id: "x", text: "X", required: "yes" }] }] })).toThrow(
       /"required" on item "x" must be true or false/,
     );
-    expect(bad({ ...pharmacy, sections: [{ title: "A", items: [{ id: "x", text: "X" }, { id: "x", text: "Y" }] }] })).toThrow(
-      /duplicate item id "x"/,
-    );
+    expect(
+      bad({
+        ...pharmacy,
+        sections: [
+          {
+            title: "A",
+            items: [
+              { id: "x", text: "X" },
+              { id: "x", text: "Y" },
+            ],
+          },
+        ],
+      }),
+    ).toThrow(/duplicate item id "x"/);
     expect(bad(" ".repeat(256 * 1024 + 1))).toThrow(/too large/);
   });
 
@@ -82,7 +94,9 @@ describe("import in the app", () => {
     expect((await listTemplates()).map((t) => t.id)).toEqual(["pharmacy-close"]);
 
     await user.upload(picker, file(pharmacy, "pharmacy.json"));
-    expect((await screen.findByRole("alert")).textContent).toMatch(/^pharmacy\.json: A checklist with id "pharmacy-close" already exists/);
+    expect((await screen.findByRole("alert")).textContent).toMatch(
+      /^pharmacy\.json: A checklist with id "pharmacy-close" already exists/,
+    );
 
     await user.upload(picker, file("{", "broken.json"));
     expect((await screen.findByRole("alert")).textContent).toMatch(/^broken\.json: That file is not valid JSON/);

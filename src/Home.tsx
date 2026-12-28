@@ -10,7 +10,13 @@ import { builtInTemplates, parseImport } from "./templates";
 
 const LAST = "store-walk:last";
 
-export function Home({ onOpen, onEdit }: { onOpen: (id: string) => void; onEdit: (mode: EditorMode, id?: string) => void }) {
+export function Home({
+  onOpen,
+  onEdit,
+}: {
+  onOpen: (id: string) => void;
+  onEdit: (mode: EditorMode, id?: string) => void;
+}) {
   const last = JSON.parse(localStorage.getItem(LAST) ?? "{}") as { store?: string; by?: string };
   const [walks, setWalks] = useState<Walk[] | null>(null);
   const [templateId, setTemplateId] = useState(builtInTemplates[0].id);
@@ -46,7 +52,10 @@ export function Home({ onOpen, onEdit }: { onOpen: (id: string) => void; onEdit:
       await addTemplate(t);
       await reloadTemplates();
       setTemplateId(t.id);
-      setImportMsg({ ok: true, text: `Imported "${t.name}" with ${allItems(t).length} items. It is now selected above.` });
+      setImportMsg({
+        ok: true,
+        text: `Imported "${t.name}" with ${allItems(t).length} items. It is now selected above.`,
+      });
     } catch (err) {
       setImportMsg({ ok: false, text: `${file.name}: ${err instanceof Error ? err.message : String(err)}` });
     } finally {
@@ -86,9 +95,25 @@ export function Home({ onOpen, onEdit }: { onOpen: (id: string) => void; onEdit:
           ))}
         </select>
         <label htmlFor="start-store">Store</label>
-        <input id="start-store" required pattern={NOT_BLANK} title={NOT_BLANK_HINT} value={store} onChange={(e) => setStore(e.target.value)} autoComplete="off" />
+        <input
+          id="start-store"
+          required
+          pattern={NOT_BLANK}
+          title={NOT_BLANK_HINT}
+          value={store}
+          onChange={(e) => setStore(e.target.value)}
+          autoComplete="off"
+        />
         <label htmlFor="start-by">Your name or initials</label>
-        <input id="start-by" required pattern={NOT_BLANK} title={NOT_BLANK_HINT} value={by} onChange={(e) => setBy(e.target.value)} autoComplete="off" />
+        <input
+          id="start-by"
+          required
+          pattern={NOT_BLANK}
+          title={NOT_BLANK_HINT}
+          value={by}
+          onChange={(e) => setBy(e.target.value)}
+          autoComplete="off"
+        />
         <button type="submit">Start</button>
       </form>
 

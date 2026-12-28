@@ -53,7 +53,9 @@ export function App() {
       ) : (
         <Home
           onOpen={(id) => go(`#walk/${encodeURIComponent(id)}`)}
-          onEdit={(mode, id) => go(id === undefined ? `#checklist/${mode}` : `#checklist/${mode}/${encodeURIComponent(id)}`)}
+          onEdit={(mode, id) =>
+            go(id === undefined ? `#checklist/${mode}` : `#checklist/${mode}/${encodeURIComponent(id)}`)
+          }
         />
       )}
     </>

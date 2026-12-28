@@ -17,7 +17,9 @@ function filesIn(dir: string): string[] {
  * gets a new cache and the old one is deleted. Returns the URLs it listed.
  */
 export function injectPrecache(outDir: string): string[] {
-  const files = filesIn(outDir).filter((f) => f !== "sw.js").sort();
+  const files = filesIn(outDir)
+    .filter((f) => f !== "sw.js")
+    .sort();
   const hash = createHash("sha256");
   for (const f of files) hash.update(f).update(readFileSync(join(outDir, f)));
   const urls = files.map((f) => (f === "index.html" ? "/" : `/${f}`));
@@ -29,7 +31,9 @@ export function injectPrecache(outDir: string): string[] {
   }
   writeFileSync(
     swPath,
-    sw.replace(LIST_MARKER, JSON.stringify(urls)).replace(CACHE_MARKER, JSON.stringify(`store-walk-${hash.digest("hex").slice(0, 12)}`)),
+    sw
+      .replace(LIST_MARKER, JSON.stringify(urls))
+      .replace(CACHE_MARKER, JSON.stringify(`store-walk-${hash.digest("hex").slice(0, 12)}`)),
   );
   return urls;
 }

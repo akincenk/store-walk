@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { listTemplates, saveTemplate } from "./db";
-import { blankTemplate, copyTemplate, editProblem, itemTarget, moveItem, moveSection, newItem, newSection, trimmed } from "./edit";
+import {
+  blankTemplate,
+  copyTemplate,
+  editProblem,
+  itemTarget,
+  moveItem,
+  moveSection,
+  newItem,
+  newSection,
+  trimmed,
+} from "./edit";
 import { NOT_BLANK, NOT_BLANK_HINT } from "./form";
 import type { Item, NumberRange, Section, Template } from "./model";
 import { builtInTemplates, validateTemplate } from "./templates";
@@ -35,7 +45,12 @@ export function Editor({ mode, id, onBack }: { mode: EditorMode; id: string; onB
     focusNext.current = null;
   }, [draft]);
 
-  if (draft === undefined) return <main><p>Loading...</p></main>;
+  if (draft === undefined)
+    return (
+      <main>
+        <p>Loading...</p>
+      </main>
+    );
   if (draft === null) {
     return (
       <main>
@@ -77,7 +92,8 @@ export function Editor({ mode, id, onBack }: { mode: EditorMode; id: string; onB
 
   function removeSection(si: number) {
     const { title, items } = t.sections[si];
-    if (items.some((i) => i.text.trim()) && !confirm(`Remove section "${title}" and its ${items.length} items?`)) return;
+    if (items.some((i) => i.text.trim()) && !confirm(`Remove section "${title}" and its ${items.length} items?`))
+      return;
     change({ ...t, sections: t.sections.filter((_, i) => i !== si) }, "add-section");
   }
 
@@ -103,20 +119,55 @@ export function Editor({ mode, id, onBack }: { mode: EditorMode; id: string; onB
       {restored ? <p role="status">Your unsaved changes were restored.</p> : null}
       <form onSubmit={save}>
         <label htmlFor="checklist-name">Checklist name</label>
-        <input id="checklist-name" required pattern={NOT_BLANK} title={NOT_BLANK_HINT} value={t.name} onChange={(e) => change({ ...t, name: e.target.value })} autoComplete="off" />
+        <input
+          id="checklist-name"
+          required
+          pattern={NOT_BLANK}
+          title={NOT_BLANK_HINT}
+          value={t.name}
+          onChange={(e) => change({ ...t, name: e.target.value })}
+          autoComplete="off"
+        />
 
         {t.sections.map((s, si) => (
           <fieldset key={si}>
             <legend>Section {si + 1}</legend>
             <label htmlFor={`s${si}-title`}>Section {si + 1} title</label>
-            <input id={`s${si}-title`} required pattern={NOT_BLANK} title={NOT_BLANK_HINT} value={s.title} onChange={(e) => change(withSection(si, { title: e.target.value }))} autoComplete="off" />
-            <button type="button" id={`s${si}-up`} className="secondary" aria-label={`Move section ${si + 1} up`} disabled={si === 0} onClick={() => stepSection(si, -1)}>
+            <input
+              id={`s${si}-title`}
+              required
+              pattern={NOT_BLANK}
+              title={NOT_BLANK_HINT}
+              value={s.title}
+              onChange={(e) => change(withSection(si, { title: e.target.value }))}
+              autoComplete="off"
+            />
+            <button
+              type="button"
+              id={`s${si}-up`}
+              className="secondary"
+              aria-label={`Move section ${si + 1} up`}
+              disabled={si === 0}
+              onClick={() => stepSection(si, -1)}
+            >
               Up
             </button>
-            <button type="button" id={`s${si}-down`} className="secondary" aria-label={`Move section ${si + 1} down`} disabled={si === t.sections.length - 1} onClick={() => stepSection(si, 1)}>
+            <button
+              type="button"
+              id={`s${si}-down`}
+              className="secondary"
+              aria-label={`Move section ${si + 1} down`}
+              disabled={si === t.sections.length - 1}
+              onClick={() => stepSection(si, 1)}
+            >
               Down
             </button>
-            <button type="button" className="secondary" aria-label={`Remove section ${si + 1}`} onClick={() => removeSection(si)}>
+            <button
+              type="button"
+              className="secondary"
+              aria-label={`Remove section ${si + 1}`}
+              onClick={() => removeSection(si)}
+            >
               Remove section
             </button>
 
@@ -130,39 +181,101 @@ export function Editor({ mode, id, onBack }: { mode: EditorMode; id: string; onB
                       Item {ii + 1}
                       <span className="visually-hidden"> in section {si + 1}</span>
                     </label>
-                    <input id={`${dom}-text`} required pattern={NOT_BLANK} title={NOT_BLANK_HINT} value={item.text} onChange={(e) => change(withItem(si, ii, { text: e.target.value }))} autoComplete="off" />
+                    <input
+                      id={`${dom}-text`}
+                      required
+                      pattern={NOT_BLANK}
+                      title={NOT_BLANK_HINT}
+                      value={item.text}
+                      onChange={(e) => change(withItem(si, ii, { text: e.target.value }))}
+                      autoComplete="off"
+                    />
                     <label className="check">
-                      <input type="checkbox" aria-label={`Required, ${where}`} checked={item.required ?? false} onChange={(e) => change(withItem(si, ii, { required: e.target.checked }))} />
+                      <input
+                        type="checkbox"
+                        aria-label={`Required, ${where}`}
+                        checked={item.required ?? false}
+                        onChange={(e) => change(withItem(si, ii, { required: e.target.checked }))}
+                      />
                       Required
                     </label>
                     <label className="check">
-                      <input type="checkbox" aria-label={`Number reading, ${where}`} checked={Boolean(item.number)} onChange={(e) => change(withItem(si, ii, { number: e.target.checked ? {} : undefined }))} />
+                      <input
+                        type="checkbox"
+                        aria-label={`Number reading, ${where}`}
+                        checked={Boolean(item.number)}
+                        onChange={(e) => change(withItem(si, ii, { number: e.target.checked ? {} : undefined }))}
+                      />
                       Number reading, such as a temperature
                     </label>
-                    {item.number ? <RangeFields where={where} range={item.number} onChange={(number) => change(withItem(si, ii, { number }))} /> : null}
-                    <button type="button" id={`${dom}-up`} className="secondary" aria-label={`Move ${where} up`} disabled={!itemTarget(t, si, ii, -1)} onClick={() => stepItem(si, ii, -1)}>
+                    {item.number ? (
+                      <RangeFields
+                        where={where}
+                        range={item.number}
+                        onChange={(number) => change(withItem(si, ii, { number }))}
+                      />
+                    ) : null}
+                    <button
+                      type="button"
+                      id={`${dom}-up`}
+                      className="secondary"
+                      aria-label={`Move ${where} up`}
+                      disabled={!itemTarget(t, si, ii, -1)}
+                      onClick={() => stepItem(si, ii, -1)}
+                    >
                       Up
                     </button>
-                    <button type="button" id={`${dom}-down`} className="secondary" aria-label={`Move ${where} down`} disabled={!itemTarget(t, si, ii, 1)} onClick={() => stepItem(si, ii, 1)}>
+                    <button
+                      type="button"
+                      id={`${dom}-down`}
+                      className="secondary"
+                      aria-label={`Move ${where} down`}
+                      disabled={!itemTarget(t, si, ii, 1)}
+                      onClick={() => stepItem(si, ii, 1)}
+                    >
                       Down
                     </button>
-                    <button type="button" className="secondary" aria-label={`Remove ${where}`} onClick={() => change(withSection(si, { items: s.items.filter((_, i) => i !== ii) }), `s${si}-add`)}>
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-label={`Remove ${where}`}
+                      onClick={() =>
+                        change(withSection(si, { items: s.items.filter((_, i) => i !== ii) }), `s${si}-add`)
+                      }
+                    >
                       Remove
                     </button>
                   </li>
                 );
               })}
             </ol>
-            <button type="button" id={`s${si}-add`} className="secondary" aria-label={`Add item to section ${si + 1}`} onClick={() => change(withSection(si, { items: [...s.items, newItem()] }), `s${si}i${s.items.length}-text`)}>
+            <button
+              type="button"
+              id={`s${si}-add`}
+              className="secondary"
+              aria-label={`Add item to section ${si + 1}`}
+              onClick={() =>
+                change(withSection(si, { items: [...s.items, newItem()] }), `s${si}i${s.items.length}-text`)
+              }
+            >
               Add item
             </button>
           </fieldset>
         ))}
 
-        <button type="button" id="add-section" className="secondary" onClick={() => change({ ...t, sections: [...t.sections, newSection()] }, `s${t.sections.length}-title`)}>
+        <button
+          type="button"
+          id="add-section"
+          className="secondary"
+          onClick={() => change({ ...t, sections: [...t.sections, newSection()] }, `s${t.sections.length}-title`)}
+        >
           Add section
         </button>
-        {problem ? <p role="alert" className="problems">{problem}</p> : null}
+        {problem ? (
+          <p role="alert" className="problems">
+            {problem}
+          </p>
+        ) : null}
         <p>
           <button type="submit">Save checklist</button>
           <button type="button" className="secondary" onClick={cancel}>
@@ -175,14 +288,28 @@ export function Editor({ mode, id, onBack }: { mode: EditorMode; id: string; onB
 }
 
 /** Not controlled: a half-typed number such as "-" has no value yet and must stay on screen. */
-function RangeFields({ where, range, onChange }: { where: string; range: NumberRange; onChange: (r: NumberRange) => void }) {
+function RangeFields({
+  where,
+  range,
+  onChange,
+}: {
+  where: string;
+  range: NumberRange;
+  onChange: (r: NumberRange) => void;
+}) {
   const end = (name: "min" | "max", label: string) => (
     <label>
       {label}
-      <input type="number" step="any" aria-label={`${label}, ${where}`} defaultValue={range[name]} onChange={(e) => {
-        const n = e.target.valueAsNumber;
-        onChange({ ...range, [name]: Number.isNaN(n) ? undefined : n });
-      }} />
+      <input
+        type="number"
+        step="any"
+        aria-label={`${label}, ${where}`}
+        defaultValue={range[name]}
+        onChange={(e) => {
+          const n = e.target.valueAsNumber;
+          onChange({ ...range, [name]: Number.isNaN(n) ? undefined : n });
+        }}
+      />
     </label>
   );
   return (
@@ -191,7 +318,12 @@ function RangeFields({ where, range, onChange }: { where: string; range: NumberR
       {end("max", "Highest allowed")}
       <label>
         Unit
-        <input aria-label={`Unit, ${where}`} value={range.unit ?? ""} onChange={(e) => onChange({ ...range, unit: e.target.value })} autoComplete="off" />
+        <input
+          aria-label={`Unit, ${where}`}
+          value={range.unit ?? ""}
+          onChange={(e) => onChange({ ...range, unit: e.target.value })}
+          autoComplete="off"
+        />
       </label>
     </div>
   );

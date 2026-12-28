@@ -75,7 +75,8 @@ export function shortTime(iso: string): string {
 
 export function newWalk(template: Template, store: string, by: string, now = new Date()): Walk {
   // The CSV audit trail is only useful if it says where and who.
-  if (!store.trim() || !by.trim()) throw new Error("A walk needs a store and the name or initials of the person walking it.");
+  if (!store.trim() || !by.trim())
+    throw new Error("A walk needs a store and the name or initials of the person walking it.");
   return {
     id: crypto.randomUUID(),
     templateId: template.id,
@@ -133,7 +134,11 @@ export function problems(walk: Walk): Problem[] {
   for (const item of allItems(walk)) {
     const a = walk.answers[item.id];
     if (!a && item.required) out.push({ itemId: item.id, message: `Not answered: ${item.text}` });
-    if (a?.value === "no" && !a.note.trim()) out.push({ itemId: item.id, message: `Add a note for ${item.number ? "the reading out of range" : '"No"'}: ${item.text}` });
+    if (a?.value === "no" && !a.note.trim())
+      out.push({
+        itemId: item.id,
+        message: `Add a note for ${item.number ? "the reading out of range" : '"No"'}: ${item.text}`,
+      });
   }
   return out;
 }

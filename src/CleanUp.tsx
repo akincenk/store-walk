@@ -12,7 +12,12 @@ export function CleanUp({ walks, onChanged }: { walks: Walk[]; onChanged: () => 
   const waiting = old.length - ready.length;
 
   async function remove() {
-    if (!confirm(`Delete ${ready.length} finished walks older than ${days} days from this device? Check first that you still have the downloaded file.`)) return;
+    if (
+      !confirm(
+        `Delete ${ready.length} finished walks older than ${days} days from this device? Check first that you still have the downloaded file.`,
+      )
+    )
+      return;
     await deleteWalks(ready.map((w) => w.id));
     await onChanged();
   }

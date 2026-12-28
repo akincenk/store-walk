@@ -42,7 +42,9 @@ export function BackupSection({ onChanged }: { onChanged: () => Promise<unknown>
 
   return (
     <section aria-labelledby="backup-heading">
-      <h2 id="backup-heading" tabIndex={-1}>Backup</h2>
+      <h2 id="backup-heading" tabIndex={-1}>
+        Backup
+      </h2>
       <p>One file with all walks and your checklists, to keep safe or to move to another device.</p>
       <button onClick={backup}>Download backup</button>
       <label htmlFor="restore-file">Restore from a backup (JSON file)</label>

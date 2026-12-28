@@ -2,7 +2,8 @@ import closing from "./templates/closing.json";
 import opening from "./templates/opening.json";
 import type { Item, NumberRange, Template } from "./model";
 
-export const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+export const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
 export const isText = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 
 function validateRange(n: unknown, where: string): NumberRange {
@@ -12,7 +13,8 @@ function validateRange(n: unknown, where: string): NumberRange {
     if (end !== undefined && !Number.isFinite(end)) throw new Error(`${where}: min and max must be numbers.`);
   }
   if (min === undefined && max === undefined) throw new Error(`${where} needs min, max or both.`);
-  if (min !== undefined && max !== undefined && (min as number) > (max as number)) throw new Error(`${where}: min is larger than max.`);
+  if (min !== undefined && max !== undefined && (min as number) > (max as number))
+    throw new Error(`${where}: min is larger than max.`);
   if (unit !== undefined && typeof unit !== "string") throw new Error(`${where}: unit must be text.`);
   return {
     ...(min === undefined ? {} : { min: min as number }),
@@ -49,7 +51,9 @@ export function validateTemplate(data: unknown): Template {
         id: i.id,
         text: i.text,
         ...(i.required === undefined ? {} : { required: i.required }),
-        ...(i.number === undefined ? {} : { number: validateRange(i.number, `Template ${id}: "number" on item "${i.id}"`) }),
+        ...(i.number === undefined
+          ? {}
+          : { number: validateRange(i.number, `Template ${id}: "number" on item "${i.id}"`) }),
       };
     });
     return { title: s.title, items };
@@ -67,7 +71,8 @@ export const MAX_IMPORT_BYTES = 256 * 1024;
  * Throws with a message meant for the person who picked the file.
  */
 export function parseImport(text: string, existing: Template[]): Template {
-  if (new TextEncoder().encode(text).length > MAX_IMPORT_BYTES) throw new Error("That file is too large for a checklist (over 256 KB).");
+  if (new TextEncoder().encode(text).length > MAX_IMPORT_BYTES)
+    throw new Error("That file is too large for a checklist (over 256 KB).");
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -77,7 +82,9 @@ export function parseImport(text: string, existing: Template[]): Template {
   const t = validateTemplate(data);
   const sameId = existing.find((e) => e.id === t.id);
   if (sameId) {
-    throw new Error(`A checklist with id "${t.id}" already exists (${sameId.name}). Change "id" in the file to import it as a new checklist.`);
+    throw new Error(
+      `A checklist with id "${t.id}" already exists (${sameId.name}). Change "id" in the file to import it as a new checklist.`,
+    );
   }
   const sameName = existing.find((e) => e.name.trim().toLowerCase() === t.name.trim().toLowerCase());
   if (sameName) throw new Error(`A checklist named "${sameName.name}" already exists. Change "name" in the file.`);

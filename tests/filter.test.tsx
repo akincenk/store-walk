@@ -8,7 +8,11 @@ import { finish, newWalk, setAnswer, type Template, type Walk } from "../src/mod
 
 afterEach(cleanup);
 
-const list = (name: string): Template => ({ id: name.toLowerCase(), name, sections: [{ title: "A", items: [{ id: "x", text: "X" }] }] });
+const list = (name: string): Template => ({
+  id: name.toLowerCase(),
+  name,
+  sections: [{ title: "A", items: [{ id: "x", text: "X" }] }],
+});
 function walk(checklist: string, store: string, finished: string): Walk {
   const at = new Date(finished);
   return finish(setAnswer(newWalk(list(checklist), store, "AB", at), "x", "yes", "", at), at);

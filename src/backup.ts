@@ -27,7 +27,11 @@ function validateWalk(data: unknown): Walk {
   if (!isTime(data.startedAt) || (data.finishedAt !== undefined && !isTime(data.finishedAt))) {
     throw new Error("its start or finish time is not valid.");
   }
-  const { id: templateId, name: templateName, sections } = validateTemplate({
+  const {
+    id: templateId,
+    name: templateName,
+    sections,
+  } = validateTemplate({
     id: data.templateId,
     name: data.templateName,
     sections: data.sections,
@@ -42,7 +46,11 @@ function validateWalk(data: unknown): Walk {
     const answer = { value: a.value as Answer, note: a.note, at: a.at };
     if (!item.number || answer.value === "na") return [itemId, answer];
     const reading = a.reading;
-    if (typeof reading !== "number" || !Number.isFinite(reading) || inRange(reading, item.number) !== (answer.value === "yes")) {
+    if (
+      typeof reading !== "number" ||
+      !Number.isFinite(reading) ||
+      inRange(reading, item.number) !== (answer.value === "yes")
+    ) {
       throw new Error(`its reading for item "${itemId}" is not valid.`);
     }
     return [itemId, { ...answer, reading }];
@@ -71,7 +79,10 @@ export function parseBackup(text: string): Backup {
   if (!isObject(data) || data.format !== FORMAT || !Array.isArray(data.templates) || !Array.isArray(data.walks)) {
     throw new Error("That file is not a store-walk backup.");
   }
-  if (data.version !== VERSION) throw new Error("That backup was made by a different version of store-walk. Reload the app to update it, then try again.");
+  if (data.version !== VERSION)
+    throw new Error(
+      "That backup was made by a different version of store-walk. Reload the app to update it, then try again.",
+    );
   return {
     templates: data.templates.map(validateTemplate),
     walks: data.walks.map((w: unknown, i) => {

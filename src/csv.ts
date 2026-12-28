@@ -1,8 +1,20 @@
 import { allItems, type Walk } from "./model";
 
 export const CSV_HEADER = [
-  "walk_id", "checklist", "store", "by", "started_at", "finished_at",
-  "section", "item_id", "item", "required", "answer", "note", "answered_at", "value",
+  "walk_id",
+  "checklist",
+  "store",
+  "by",
+  "started_at",
+  "finished_at",
+  "section",
+  "item_id",
+  "item",
+  "required",
+  "answer",
+  "note",
+  "answered_at",
+  "value",
 ];
 
 /**
@@ -23,9 +35,20 @@ export function walksToCsv(walks: Walk[]): string {
       for (const item of section.items) {
         const a = w.answers[item.id];
         rows.push([
-          w.id, w.templateName, w.store, w.by, w.startedAt, w.finishedAt ?? "",
-          section.title, item.id, item.text, item.required ? "yes" : "no",
-          a?.value ?? "", a?.note ?? "", a?.at ?? "", a?.reading === undefined ? "" : String(a.reading),
+          w.id,
+          w.templateName,
+          w.store,
+          w.by,
+          w.startedAt,
+          w.finishedAt ?? "",
+          section.title,
+          item.id,
+          item.text,
+          item.required ? "yes" : "no",
+          a?.value ?? "",
+          a?.note ?? "",
+          a?.at ?? "",
+          a?.reading === undefined ? "" : String(a.reading),
         ]);
       }
     }

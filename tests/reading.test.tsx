@@ -17,7 +17,12 @@ afterEach(() => {
 const fridge: Template = {
   id: "cold",
   name: "Cold check",
-  sections: [{ title: "Cold", items: [{ id: "milk", text: "Milk fridge", required: true, number: { min: 0, max: 4, unit: "°C" } }] }],
+  sections: [
+    {
+      title: "Cold",
+      items: [{ id: "milk", text: "Milk fridge", required: true, number: { min: 0, max: 4, unit: "°C" } }],
+    },
+  ],
 };
 const withRange = (number: unknown) => () =>
   validateTemplate({ ...fridge, sections: [{ title: "Cold", items: [{ id: "milk", text: "Milk fridge", number }] }] });
@@ -40,7 +45,11 @@ it("needs a note only outside the range, both ends included", () => {
   expect(messages(-0.5, "Door was open")).toEqual([]);
   expect(problems(setReading(setReading(w, "milk", 3, ""), "milk", null, ""))[0].message).toMatch(/^Not answered/);
   expect(() => setAnswer(w, "milk", "yes", "")).toThrow(/needs a reading/);
-  expect([{ min: 0, max: 4, unit: "°C" }, { max: -18 }, { min: 60 }].map(rangeText)).toEqual(["0 to 4 °C", "at most -18", "at least 60"]);
+  expect([{ min: 0, max: 4, unit: "°C" }, { max: -18 }, { min: 60 }].map(rangeText)).toEqual([
+    "0 to 4 °C",
+    "at most -18",
+    "at least 60",
+  ]);
 });
 
 it("writes readings to CSV as numbers and keeps them in a backup", () => {
@@ -84,10 +93,15 @@ it("sets a range in the editor", async () => {
   await user.type(screen.getByLabelText("Item 1 in section 1"), "Ice cream freezer");
   await user.click(screen.getByLabelText("Number reading, item 1 in section 1"));
   await user.click(screen.getByRole("button", { name: "Save checklist" }));
-  expect(screen.getByRole("alert").textContent).toBe('Enter a lowest or highest allowed number for "Ice cream freezer".');
+  expect(screen.getByRole("alert").textContent).toBe(
+    'Enter a lowest or highest allowed number for "Ice cream freezer".',
+  );
   await user.type(screen.getByLabelText("Highest allowed, item 1 in section 1"), "-18");
   await user.type(screen.getByLabelText("Unit, item 1 in section 1"), "°C");
   await user.click(screen.getByRole("button", { name: "Save checklist" }));
   await screen.findByRole("button", { name: "Edit Freezers" });
-  expect((await listTemplates()).find((t) => t.name === "Freezers")?.sections[0].items[0].number).toEqual({ max: -18, unit: "°C" });
+  expect((await listTemplates()).find((t) => t.name === "Freezers")?.sections[0].items[0].number).toEqual({
+    max: -18,
+    unit: "°C",
+  });
 });

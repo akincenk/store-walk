@@ -15,7 +15,7 @@ describe("csv", () => {
   });
 
   it("keeps formula-looking text as text", () => {
-    expect(csvField("=HYPERLINK(\"x\")")).toBe("\"'=HYPERLINK(\"\"x\"\")\"");
+    expect(csvField('=HYPERLINK("x")')).toBe('"\'=HYPERLINK(""x"")"');
     expect(csvField("+1")).toBe("'+1");
     expect(csvField("-5 on float")).toBe("'-5 on float");
     expect(csvField("@sum")).toBe("'@sum");
