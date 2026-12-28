@@ -49,6 +49,7 @@ export function Reading({ range, answer, onReading, onNotApplicable }: Props) {
           type="button"
           className="secondary"
           aria-label={m().changeSign}
+          disabled={na}
           onClick={() => type(/^\s*[-\u2212]/.test(text) ? text.replace(/[-\u2212]/, "") : `-${text}`)}
         >
           +/−

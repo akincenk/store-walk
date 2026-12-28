@@ -9,7 +9,11 @@ export const newItem = (): Item => ({ id: crypto.randomUUID(), text: "", require
 export const newSection = (): Section => ({ title: "", items: [newItem()] });
 export const blankTemplate = (): Template => ({ id: crypto.randomUUID(), name: "", sections: [newSection()] });
 
-export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+/** Whether the checklist goes by this name in any language, so no two look the same after a language switch. */
+export function hasName(t: Template, name: string): boolean {
+  const names = [t.name, ...Object.values(t.translations ?? {}).map((tr) => tr.name ?? "")];
+  return names.some((n) => n.trim().toLowerCase() === name.trim().toLowerCase());
+}
 
 /** A copy under a new id, with a name that is still free. */
 export function copyTemplate(t: Template, existing: Template[]): Template {
@@ -18,7 +22,7 @@ export function copyTemplate(t: Template, existing: Template[]): Template {
 
 export function copyName(base: string, existing: Template[]): string {
   let name = m().copyOf(base, 1);
-  for (let n = 2; existing.some((e) => sameName(e.name, name)); n++) name = m().copyOf(base, n);
+  for (let n = 2; existing.some((e) => hasName(e, name)); n++) name = m().copyOf(base, n);
   return name;
 }
 
@@ -49,7 +53,7 @@ export function moveItem(
 
 /** What the browser's own required-field check cannot see. Null when the checklist can be saved. */
 export function editProblem(t: Template, existing: Template[]): string | null {
-  const taken = existing.find((e) => e.id !== t.id && sameName(e.name, t.name));
+  const taken = existing.find((e) => e.id !== t.id && hasName(e, t.name));
   if (taken) return m().nameTaken(taken.name);
   if (t.sections.length === 0) return m().needsSection;
   const empty = t.sections.find((s) => s.items.length === 0);

@@ -110,6 +110,18 @@ export function answerOf(walk: Walk, itemId: string): AnswerRecord | undefined {
   return Object.hasOwn(walk.answers, itemId) ? walk.answers[itemId] : undefined;
 }
 
+/** Whether two copies of a walk show the same; the time of an answer is not on the screen. */
+export function sameAnswers(a: Walk, b: Walk): boolean {
+  const seen = (w: Walk) =>
+    JSON.stringify([
+      Boolean(w.finishedAt),
+      allItems(w)
+        .map((i) => answerOf(w, i.id))
+        .map((x) => x && [x.value, x.note, x.reading]),
+    ]);
+  return seen(a) === seen(b);
+}
+
 /** Returns a new walk with the answer set. A finished walk is never changed. */
 export function setAnswer(walk: Walk, itemId: string, value: Answer, note: string, now = new Date()): Walk {
   if (walk.finishedAt) throw new Error("This walk is finished and can no longer be changed.");
