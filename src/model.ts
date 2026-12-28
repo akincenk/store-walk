@@ -1,3 +1,5 @@
+import { m, type Lang } from "./i18n";
+
 export type Answer = "yes" | "no" | "na";
 
 /** Allowed range of a reading; at least one end is set. */
@@ -21,10 +23,20 @@ export interface Section {
   items: Item[];
 }
 
+/** The checklist's texts in another language. Anything left out is shown in the main text. */
+export interface Translation {
+  name?: string;
+  /** Section titles, in the order of the sections. */
+  sections?: string[];
+  /** Item texts by item id. */
+  items?: Record<string, string>;
+}
+
 export interface Template {
   id: string;
   name: string;
   sections: Section[];
+  translations?: Partial<Record<Lang, Translation>>;
 }
 
 export interface AnswerRecord {
@@ -108,7 +120,7 @@ export function inRange(reading: number, { min = -Infinity, max = Infinity }: Nu
 
 /** "0 to 4 °C", "at most -18 °C" or "at least 60 °C". */
 export function rangeText({ min, max, unit }: NumberRange): string {
-  const range = min === undefined ? `at most ${max}` : max === undefined ? `at least ${min}` : `${min} to ${max}`;
+  const range = m().range(min, max);
   return unit ? `${range} ${unit}` : range;
 }
 
@@ -133,11 +145,11 @@ export function problems(walk: Walk): Problem[] {
   const out: Problem[] = [];
   for (const item of allItems(walk)) {
     const a = walk.answers[item.id];
-    if (!a && item.required) out.push({ itemId: item.id, message: `Not answered: ${item.text}` });
+    if (!a && item.required) out.push({ itemId: item.id, message: m().notAnswered(item.text) });
     if (a?.value === "no" && !a.note.trim())
       out.push({
         itemId: item.id,
-        message: `Add a note for ${item.number ? "the reading out of range" : '"No"'}: ${item.text}`,
+        message: item.number ? m().noteForReading(item.text) : m().noteForNo(item.text),
       });
   }
   return out;

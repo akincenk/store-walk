@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { deleteWalks } from "./db";
 import { olderThan } from "./filter";
+import { m } from "./i18n";
 import type { Walk } from "./model";
 
 const DAYS = "store-walk:clean-up-days";
@@ -12,20 +13,15 @@ export function CleanUp({ walks, onChanged }: { walks: Walk[]; onChanged: () => 
   const waiting = old.length - ready.length;
 
   async function remove() {
-    if (
-      !confirm(
-        `Delete ${ready.length} finished walks older than ${days} days from this device? Check first that you still have the downloaded file.`,
-      )
-    )
-      return;
+    if (!confirm(m().confirmDeleteOld(ready.length, days))) return;
     await deleteWalks(ready.map((w) => w.id));
     await onChanged();
   }
 
   return (
     <details>
-      <summary>Clean up old walks</summary>
-      <label htmlFor="clean-days">Older than (days)</label>
+      <summary>{m().cleanUp}</summary>
+      <label htmlFor="clean-days">{m().olderThan}</label>
       <input
         id="clean-days"
         type="number"
@@ -39,11 +35,11 @@ export function CleanUp({ walks, onChanged }: { walks: Walk[]; onChanged: () => 
         }}
       />
       <p aria-live="polite">
-        {old.length === 0 ? "No finished walks are that old." : `${ready.length} can be deleted.`}
-        {waiting > 0 ? ` ${waiting} not downloaded yet: download the CSV or a backup first.` : ""}
+        {old.length === 0 ? m().noneOld : m().canDelete(ready.length)}
+        {waiting > 0 ? ` ${m().notDownloaded(waiting)}` : ""}
       </p>
       <button className="secondary" disabled={ready.length === 0} onClick={remove}>
-        Delete old walks
+        {m().deleteOld}
       </button>
     </details>
   );

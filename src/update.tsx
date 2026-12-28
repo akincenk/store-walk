@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { m } from "./i18n";
 
 let waiting: ServiceWorker | null = null;
 const listeners = new Set<() => void>();
@@ -47,8 +48,7 @@ export function UpdateBanner() {
   if (!worker) return null;
   return (
     <div role="status" className="update">
-      A new version is ready. Answers already given are saved.{" "}
-      <button onClick={() => worker.postMessage("skip-waiting")}>Reload</button>
+      {m().update} <button onClick={() => worker.postMessage("skip-waiting")}>{m().reload}</button>
     </div>
   );
 }

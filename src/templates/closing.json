@@ -27,5 +27,23 @@
         { "id": "close-alarm", "text": "Alarm set and building locked", "required": true }
       ]
     }
-  ]
+  ],
+  "translations": {
+    "fr": {
+      "name": "Fermeture du magasin",
+      "sections": ["Clients et surface de vente", "Caisse", "Bâtiment"],
+      "items": {
+        "close-empty": "Surface de vente, cabines d’essayage et toilettes vérifiées et vides",
+        "close-returns": "Retours et articles à replacer rangés ou étiquetés pour le matin",
+        "close-recovery": "Allée principale replacée et façades refaites",
+        "close-tills": "Caisses comptées, écarts notés",
+        "close-safe": "Dépôt préparé et coffre-fort verrouillé",
+        "close-terminal": "Lot de fin de journée des terminaux de paiement fermé",
+        "close-backdoor": "Porte de réception fermée et barrée",
+        "close-chilled": "Portes des réfrigérateurs et congélateurs fermées, températures notées",
+        "close-power": "Équipement non essentiel éteint",
+        "close-alarm": "Alarme activée et bâtiment verrouillé"
+      }
+    }
+  }
 }

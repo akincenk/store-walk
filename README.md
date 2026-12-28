@@ -21,6 +21,7 @@ Shift leads and managers in small shops who walk the store at opening and closin
 - Backup of all walks and your checklists as one JSON file, and restore on another device. Restoring only adds: a walk or checklist whose id is already on the device is skipped, never overwritten, and a file with a damaged entry is refused as a whole.
 - Finished walks older than a number of days you choose can be deleted in one step, but only those already written to a CSV or backup file.
 - Starting a walk asks the browser for persistent storage. The home screen warns, with a link to the backup, when the browser has not granted it or storage is nearly full.
+- English and French (Canada). The app follows the browser language and has a switch at the bottom of the home screen. A walk keeps the language it was started in; CSV headers and answer codes are always English. Messages about the format of a checklist file are English only.
 - Installable as a web app. On the first online visit a service worker caches every built file, so the app opens without a connection from then on. When a new version is deployed, a bar says "A new version is ready" and the update waits until you press Reload, so a walk is never reloaded in the middle of an answer.
 
 There is no server and no account. Data stays in the browser that recorded it until it is exported. `examples/sample-opening-walk.csv` shows the export format (fictional store).
@@ -63,6 +64,18 @@ A checklist is a JSON file with sections and items. Item ids must be unique insi
 ```
 
 An item with `number` takes a reading instead of Yes or No, for example `{ "id": "fridge", "text": "Milk fridge", "required": true, "number": { "min": 0, "max": 4, "unit": "°C" } }`. Set `min`, `max` or both; `unit` is optional.
+
+A checklist can carry its texts in other languages. Anything left out is shown in the main text:
+
+```json
+"translations": {
+  "fr": {
+    "name": "Ouverture du magasin",
+    "sections": ["Caisse et systèmes"],
+    "items": { "open-float": "Fonds de caisse comptés et conformes au montant d’ouverture" }
+  }
+}
+```
 
 Under "Your checklists" on the home screen, New checklist opens an editor to add, rename, reorder and remove sections and items and to mark items required. Copy starts from an existing checklist, including the built-in ones, which cannot be edited themselves. Unsaved changes survive a reload in the same tab until you save or cancel.
 

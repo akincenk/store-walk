@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { m } from "./i18n";
 import { rangeText, type AnswerRecord, type NumberRange } from "./model";
 
 interface Props {
@@ -25,7 +26,7 @@ export function Reading({ range, answer, onReading, onNotApplicable }: Props) {
     <>
       <div className="choices">
         <label className="reading">
-          Reading{range.unit ? ` (${range.unit})` : ""}
+          {m().reading(range.unit)}
           <input
             type="number"
             step="any"
@@ -48,11 +49,12 @@ export function Reading({ range, answer, onReading, onNotApplicable }: Props) {
               else onNotApplicable(note);
             }}
           />
-          N/A
+          {m().na}
         </label>
       </div>
       <p role="status">
-        Allowed: {rangeText(range)}.{answer?.value === "no" ? " This reading is out of range." : ""}
+        {m().allowed(rangeText(range))}
+        {answer?.value === "no" ? ` ${m().outOfRange}` : ""}
       </p>
     </>
   );

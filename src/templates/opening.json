@@ -30,5 +30,26 @@
         { "id": "open-chilled", "text": "Fridge and freezer temperatures in range and logged", "required": true }
       ]
     }
-  ]
+  ],
+  "translations": {
+    "fr": {
+      "name": "Ouverture du magasin",
+      "sections": ["Bâtiment et sécurité", "Caisse et systèmes", "Surface de vente"],
+      "items": {
+        "open-alarm": "Alarme désarmée et aucune alerte enregistrée pendant la nuit",
+        "open-doors": "Sorties de secours dégagées, non bloquées par la marchandise",
+        "open-lights": "Toutes les lumières de la surface de vente et de l’arrière-boutique allumées",
+        "open-floor": "Plancher sec, sans déversement ni risque de trébucher à l’entrée",
+        "open-firstaid": "Trousse de premiers soins garnie et à sa place",
+        "open-float": "Fonds de caisse comptés et conformes au montant d’ouverture",
+        "open-pos": "Connexion et reçu d’essai réussis à chaque caisse",
+        "open-terminal": "Terminaux de paiement connectés et transaction d’essai approuvée",
+        "open-scanner": "Lecteurs portatifs chargés",
+        "open-prices": "Changements de prix du jour affichés en tablette",
+        "open-promo": "Affiches promotionnelles conformes à la circulaire de la semaine",
+        "open-gaps": "Aucun espace vide en tablette dans l’allée principale",
+        "open-chilled": "Températures des réfrigérateurs et congélateurs conformes et notées"
+      }
+    }
+  }
 }

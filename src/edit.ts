@@ -1,3 +1,4 @@
+import { m } from "./i18n";
 import type { Item, Section, Template } from "./model";
 
 export const newItem = (): Item => ({ id: crypto.randomUUID(), text: "", required: false });
@@ -12,8 +13,8 @@ export function copyTemplate(t: Template, existing: Template[]): Template {
 }
 
 export function copyName(base: string, existing: Template[]): string {
-  let name = `${base} (copy)`;
-  for (let n = 2; existing.some((e) => sameName(e.name, name)); n++) name = `${base} (copy ${n})`;
+  let name = m().copyOf(base, 1);
+  for (let n = 2; existing.some((e) => sameName(e.name, name)); n++) name = m().copyOf(base, n);
   return name;
 }
 
@@ -45,16 +46,15 @@ export function moveItem(
 /** What the browser's own required-field check cannot see. Null when the checklist can be saved. */
 export function editProblem(t: Template, existing: Template[]): string | null {
   const taken = existing.find((e) => e.id !== t.id && sameName(e.name, t.name));
-  if (taken) return `A checklist named "${taken.name}" already exists. Choose another name.`;
-  if (t.sections.length === 0) return "Add at least one section.";
+  if (taken) return m().nameTaken(taken.name);
+  if (t.sections.length === 0) return m().needsSection;
   const empty = t.sections.find((s) => s.items.length === 0);
-  if (empty) return `Section "${empty.title.trim()}" has no items. Add an item or remove the section.`;
+  if (empty) return m().emptySection(empty.title.trim());
   for (const { number, text } of t.sections.flatMap((s) => s.items)) {
     if (!number) continue;
-    if (number.min === undefined && number.max === undefined)
-      return `Enter a lowest or highest allowed number for "${text.trim()}".`;
+    if (number.min === undefined && number.max === undefined) return m().needsRange(text.trim());
     if (number.min !== undefined && number.max !== undefined && number.min > number.max) {
-      return `The lowest allowed number for "${text.trim()}" is larger than the highest.`;
+      return m().rangeReversed(text.trim());
     }
   }
   return null;
