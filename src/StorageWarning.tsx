@@ -1,3 +1,4 @@
+import { m } from "./i18n";
 import { useEffect, useState } from "react";
 
 type State = "ok" | "not-persistent" | "nearly-full";
@@ -26,9 +27,7 @@ export function StorageWarning() {
   if (state === "ok") return null;
   return (
     <p className="notice">
-      {state === "nearly-full"
-        ? "Storage for this app is nearly full, so new answers may not be saved. "
-        : "This browser may delete walks if the device runs low on space or the app is not used for a while. "}
+      {state === "nearly-full" ? `${m().storageFull} ` : `${m().storageNotPersistent} `}
       <a
         href="#backup-heading"
         onClick={(e) => {
@@ -38,9 +37,8 @@ export function StorageWarning() {
           heading?.scrollIntoView?.();
         }}
       >
-        Download a backup
+        {m().storageLink}
       </a>
-      {state === "nearly-full" ? " and free some space on the device." : " to keep a copy."}
     </p>
   );
 }

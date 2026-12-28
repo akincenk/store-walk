@@ -2,6 +2,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Reading } from "./Reading";
 import { ScreenHeading } from "./ScreenHeading";
+import { m } from "./i18n";
 import { getWalk, saveWalk } from "./db";
 import {
   finish,
@@ -15,11 +16,7 @@ import {
   type Walk,
 } from "./model";
 
-const CHOICES: [Answer, string][] = [
-  ["yes", "Yes"],
-  ["no", "No"],
-  ["na", "N/A"],
-];
+const CHOICES: Answer[] = ["yes", "no", "na"];
 
 export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
   const [walk, setWalk] = useState<Walk | null | undefined>(undefined);
@@ -32,14 +29,14 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
   if (walk === undefined)
     return (
       <main>
-        <p>Loading...</p>
+        <p>{m().loading}</p>
       </main>
     );
   if (walk === null) {
     return (
       <main>
-        <p role="alert">This walk was not found. It may have been deleted.</p>
-        <button onClick={onBack}>Back to list</button>
+        <p role="alert">{m().walkMissing}</p>
+        <button onClick={onBack}>{m().backToList}</button>
       </main>
     );
   }
@@ -77,20 +74,22 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
   return (
     <main>
       <button className="secondary" onClick={onBack}>
-        Back to list
+        {m().backToList}
       </button>
       <ScreenHeading>{current.templateName}</ScreenHeading>
       <p>
-        {current.store}, {current.by}, started {shortTime(current.startedAt)}
-        {locked ? `, finished ${shortTime(current.finishedAt!)}` : ""}.
+        {m().walkLine(
+          current.store,
+          current.by,
+          shortTime(current.startedAt),
+          current.finishedAt ? shortTime(current.finishedAt) : null,
+        )}
       </p>
-      <p aria-live="polite">
-        {p.answered} of {p.total} answered
-      </p>
+      <p aria-live="polite">{m().answered(p.answered, p.total)}</p>
 
       {shown.length > 0 ? (
         <div id="problems" role="alert" tabIndex={-1} className="problems">
-          <p>Before finishing:</p>
+          <p>{m().beforeFinishing}</p>
           <ul>
             {shown.map((pr) => (
               <li key={pr.itemId + pr.message}>
@@ -118,7 +117,7 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
               >
                 <legend>
                   {item.text}
-                  {item.required ? <span className="req"> (required)</span> : null}
+                  {item.required ? <span className="req"> {m().requiredMark}</span> : null}
                 </legend>
                 {item.number ? (
                   <Reading
@@ -129,7 +128,7 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
                   />
                 ) : (
                   <div className="choices">
-                    {CHOICES.map(([value, label]) => (
+                    {CHOICES.map((value) => (
                       <label key={value}>
                         <input
                           type="radio"
@@ -138,14 +137,14 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
                           checked={a?.value === value}
                           onChange={() => update(setAnswer(current, item.id, value, a?.note ?? ""))}
                         />
-                        {label}
+                        {m()[value]}
                       </label>
                     ))}
                   </div>
                 )}
                 {a ? (
                   <label className="note">
-                    Note{a.value === "no" ? (item.number ? " (needed, out of range)" : " (needed for No)") : ""}
+                    {a.value !== "no" ? m().note : item.number ? m().noteNeededReading : m().noteNeededNo}
                     <textarea
                       value={a.note}
                       rows={2}
@@ -165,7 +164,7 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
         </section>
       ))}
 
-      {locked ? null : <button onClick={tryFinish}>Finish walk</button>}
+      {locked ? null : <button onClick={tryFinish}>{m().finish}</button>}
     </main>
   );
 }

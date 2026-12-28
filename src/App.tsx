@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Editor, type EditorMode } from "./Editor";
 import { Home } from "./Home";
+import { lang, onLangChange } from "./i18n";
 import { UpdateBanner } from "./update";
 import { WalkView } from "./WalkView";
 
@@ -19,6 +20,7 @@ function routeFromHash(hash: string): Route | null {
 }
 
 export function App() {
+  useSyncExternalStore(onLangChange, lang); // every screen reads its texts while rendering
   const [hash, setHash] = useState(location.hash);
 
   useEffect(() => {

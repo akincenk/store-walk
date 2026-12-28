@@ -3,11 +3,12 @@ import { BackupSection } from "./BackupSection";
 import { addTemplate, deleteTemplate, deleteWalk, listTemplates, listWalks, saveWalk } from "./db";
 import type { EditorMode } from "./Editor";
 import { FinishedSection } from "./FinishedSection";
-import { NOT_BLANK, NOT_BLANK_HINT } from "./form";
+import { NOT_BLANK } from "./form";
+import { lang, LANGUAGES, m, setLang, type Lang } from "./i18n";
 import { allItems, newWalk, progress, shortTime, type Template, type Walk } from "./model";
 import { ScreenHeading } from "./ScreenHeading";
 import { askToPersist, StorageWarning } from "./StorageWarning";
-import { builtInTemplates, parseImport } from "./templates";
+import { builtInTemplates, localize, parseImport } from "./templates";
 
 const LAST = "store-walk:last";
 
@@ -37,7 +38,7 @@ export function Home({
   async function start(e: FormEvent) {
     e.preventDefault();
     const template = templates.find((t) => t.id === templateId) ?? templates[0];
-    const walk = newWalk(template, store, by);
+    const walk = newWalk(localize(template), store, by);
     localStorage.setItem(LAST, JSON.stringify({ store: walk.store, by: walk.by }));
     void askToPersist(); // not awaited: Firefox waits for the person to answer
     await saveWalk(walk);
@@ -55,7 +56,7 @@ export function Home({
       setTemplateId(t.id);
       setImportMsg({
         ok: true,
-        text: `Imported "${t.name}" with ${allItems(t).length} items. It is now selected above.`,
+        text: m().imported(localize(t).name, allItems(t).length),
       });
     } catch (err) {
       setImportMsg({ ok: false, text: `${file.name}: ${err instanceof Error ? err.message : String(err)}` });
@@ -65,7 +66,7 @@ export function Home({
   }
 
   async function removeTemplate(t: Template) {
-    if (!confirm(`Remove the checklist "${t.name}"? Walks already started with it keep their copy.`)) return;
+    if (!confirm(m().confirmRemoveChecklist(localize(t).name))) return;
     await deleteTemplate(t.id);
     if (templateId === t.id) setTemplateId(builtInTemplates[0].id);
     setImportMsg(null);
@@ -73,7 +74,7 @@ export function Home({
   }
 
   async function remove(w: Walk) {
-    if (!confirm(`Delete the ${w.templateName} walk for ${w.store} started ${shortTime(w.startedAt)}?`)) return;
+    if (!confirm(m().confirmDeleteWalk(w.templateName, w.store, shortTime(w.startedAt)))) return;
     await deleteWalk(w.id);
     await reload();
   }
@@ -86,42 +87,42 @@ export function Home({
       <ScreenHeading>store-walk</ScreenHeading>
       {walks?.length ? <StorageWarning /> : null}
       <form onSubmit={start} aria-labelledby="start-heading">
-        <h2 id="start-heading">Start a walk</h2>
-        <label htmlFor="start-checklist">Checklist</label>
+        <h2 id="start-heading">{m().startHeading}</h2>
+        <label htmlFor="start-checklist">{m().checklist}</label>
         <select id="start-checklist" value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
           {templates.map((t) => (
             <option key={t.id} value={t.id}>
-              {t.name}
+              {localize(t).name}
             </option>
           ))}
         </select>
-        <label htmlFor="start-store">Store</label>
+        <label htmlFor="start-store">{m().store}</label>
         <input
           id="start-store"
           required
           pattern={NOT_BLANK}
-          title={NOT_BLANK_HINT}
+          title={m().notBlank}
           value={store}
           onChange={(e) => setStore(e.target.value)}
           autoComplete="off"
         />
-        <label htmlFor="start-by">Your name or initials</label>
+        <label htmlFor="start-by">{m().by}</label>
         <input
           id="start-by"
           required
           pattern={NOT_BLANK}
-          title={NOT_BLANK_HINT}
+          title={m().notBlank}
           value={by}
           onChange={(e) => setBy(e.target.value)}
           autoComplete="off"
         />
-        <button type="submit">Start</button>
+        <button type="submit">{m().start}</button>
       </form>
 
       <section aria-labelledby="checklists-heading">
-        <h2 id="checklists-heading">Your checklists</h2>
-        <button onClick={() => onEdit("new")}>New checklist</button>
-        <label htmlFor="import-file">Import a checklist (JSON file)</label>
+        <h2 id="checklists-heading">{m().checklistsHeading}</h2>
+        <button onClick={() => onEdit("new")}>{m().newChecklist}</button>
+        <label htmlFor="import-file">{m().importLabel}</label>
         <input id="import-file" type="file" accept=".json,application/json" onChange={importFile} />
         {importMsg ? (
           <p role={importMsg.ok ? "status" : "alert"} className={importMsg.ok ? undefined : "problems"}>
@@ -131,20 +132,30 @@ export function Home({
         <ul className="walks">
           {templates.map((t) => (
             <li key={t.id}>
-              <span>
-                {t.name}, {allItems(t).length} items{imported.includes(t) ? "" : ", built in"}.
-              </span>
+              <span>{m().checklistRow(localize(t).name, allItems(t).length, !imported.includes(t))}</span>
               {imported.includes(t) ? (
-                <button className="secondary" aria-label={`Edit ${t.name}`} onClick={() => onEdit("edit", t.id)}>
-                  Edit
+                <button
+                  className="secondary"
+                  aria-label={m().editNamed(localize(t).name)}
+                  onClick={() => onEdit("edit", t.id)}
+                >
+                  {m().edit}
                 </button>
               ) : null}
-              <button className="secondary" aria-label={`Copy ${t.name}`} onClick={() => onEdit("copy", t.id)}>
-                Copy
+              <button
+                className="secondary"
+                aria-label={m().copyNamed(localize(t).name)}
+                onClick={() => onEdit("copy", t.id)}
+              >
+                {m().copy}
               </button>
               {imported.includes(t) ? (
-                <button className="secondary" aria-label={`Remove ${t.name}`} onClick={() => removeTemplate(t)}>
-                  Remove
+                <button
+                  className="secondary"
+                  aria-label={m().removeNamed(localize(t).name)}
+                  onClick={() => removeTemplate(t)}
+                >
+                  {m().remove}
                 </button>
               ) : null}
             </li>
@@ -153,19 +164,17 @@ export function Home({
       </section>
 
       <section aria-labelledby="open-heading">
-        <h2 id="open-heading">In progress</h2>
-        {walks === null ? <p>Loading...</p> : open.length === 0 ? <p>No walks in progress.</p> : null}
+        <h2 id="open-heading">{m().openHeading}</h2>
+        {walks === null ? <p>{m().loading}</p> : open.length === 0 ? <p>{m().noOpen}</p> : null}
         <ul className="walks">
           {open.map((w) => {
             const p = progress(w);
             return (
               <li key={w.id}>
-                <span>
-                  {w.templateName}, {w.store}, started {shortTime(w.startedAt)}. {p.answered} of {p.total} answered.
-                </span>
-                <button onClick={() => onOpen(w.id)}>Continue</button>
+                <span>{m().openRow(w.templateName, w.store, shortTime(w.startedAt), p.answered, p.total)}</span>
+                <button onClick={() => onOpen(w.id)}>{m().continue}</button>
                 <button className="secondary" onClick={() => remove(w)}>
-                  Delete
+                  {m().delete}
                 </button>
               </li>
             );
@@ -176,6 +185,15 @@ export function Home({
       <FinishedSection walks={walks && done} onOpen={onOpen} onChanged={reload} />
 
       <BackupSection onChanged={() => Promise.all([reload(), reloadTemplates()])} />
+
+      <label htmlFor="language">{m().language}</label>
+      <select id="language" value={lang()} onChange={(e) => setLang(e.target.value as Lang)}>
+        {Object.entries(LANGUAGES).map(([code, name]) => (
+          <option key={code} value={code} lang={code}>
+            {name}
+          </option>
+        ))}
+      </select>
     </main>
   );
 }

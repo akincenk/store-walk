@@ -1,3 +1,4 @@
+import { m } from "./i18n";
 import { inRange, localIso, type Answer, type AnswerRecord, type Template, type Walk } from "./model";
 import { isObject, isText, validateTemplate } from "./templates";
 
@@ -74,22 +75,19 @@ export function parseBackup(text: string): Backup {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error("That file is not valid JSON. It may be damaged or only partly copied.");
+    throw new Error(m().backupNotJson);
   }
   if (!isObject(data) || data.format !== FORMAT || !Array.isArray(data.templates) || !Array.isArray(data.walks)) {
-    throw new Error("That file is not a store-walk backup.");
+    throw new Error(m().backupForeign);
   }
-  if (data.version !== VERSION)
-    throw new Error(
-      "That backup was made by a different version of store-walk. Reload the app to update it, then try again.",
-    );
+  if (data.version !== VERSION) throw new Error(m().backupVersion);
   return {
     templates: data.templates.map(validateTemplate),
     walks: data.walks.map((w: unknown, i) => {
       try {
         return validateWalk(w);
       } catch (err) {
-        throw new Error(`Walk ${i + 1} in the file cannot be read: ${(err as Error).message}`);
+        throw new Error(m().backupBadWalk(i + 1, (err as Error).message));
       }
     }),
   };

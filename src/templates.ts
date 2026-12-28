@@ -1,6 +1,7 @@
 import closing from "./templates/closing.json";
 import opening from "./templates/opening.json";
-import type { Item, NumberRange, Template } from "./model";
+import { lang, LANGUAGES, type Lang } from "./i18n";
+import type { Item, NumberRange, Template, Translation } from "./model";
 
 export const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -58,7 +59,54 @@ export function validateTemplate(data: unknown): Template {
     });
     return { title: s.title, items };
   });
-  return { id, name: data.name, sections };
+  const template: Template = { id, name: data.name, sections };
+  if (data.translations !== undefined) template.translations = validateTranslations(data.translations, template);
+  return template;
+}
+
+function validateTranslations(data: unknown, t: Template): Template["translations"] {
+  const where = `Template ${t.id}: "translations"`;
+  if (!isObject(data)) throw new Error(`${where} must be an object with a language such as "fr".`);
+  const ids = new Set(t.sections.flatMap((s) => s.items.map((i) => i.id)));
+  const out: Partial<Record<Lang, Translation>> = {};
+  for (const l of Object.keys(LANGUAGES) as Lang[]) {
+    if (!Object.hasOwn(data, l)) continue;
+    const tr = data[l];
+    if (!isObject(tr) || (tr.name !== undefined && !isText(tr.name))) throw new Error(`${where}: "${l}" is not valid.`);
+    const { sections, items } = tr;
+    if (
+      sections !== undefined &&
+      !(Array.isArray(sections) && sections.length === t.sections.length && sections.every(isText))
+    ) {
+      throw new Error(`${where}: "${l}" needs one title for each of the ${t.sections.length} sections.`);
+    }
+    if (items !== undefined && !isObject(items)) throw new Error(`${where}: "items" in "${l}" must be an object.`);
+    for (const [itemId, text] of Object.entries(items ?? {})) {
+      if (!ids.has(itemId) || !isText(text))
+        throw new Error(`${where}: item "${itemId}" in "${l}" has no text or is not in the checklist.`);
+    }
+    out[l] = {
+      ...(tr.name === undefined ? {} : { name: tr.name }),
+      ...(sections === undefined ? {} : { sections: sections as string[] }),
+      ...(items === undefined ? {} : { items: items as Record<string, string> }),
+    };
+  }
+  return out;
+}
+
+/** The checklist in one language, without the other texts. A walk keeps this, so its record is what the person read. */
+export function localize({ translations, ...t }: Template, language = lang()): Template {
+  const tr = translations?.[language];
+  if (!tr) return t;
+  const items = tr.items ?? {};
+  return {
+    ...t,
+    name: tr.name ?? t.name,
+    sections: t.sections.map((s, i) => ({
+      title: tr.sections?.[i] ?? s.title,
+      items: s.items.map((it) => ({ ...it, text: Object.hasOwn(items, it.id) ? items[it.id] : it.text })),
+    })),
+  };
 }
 
 export const builtInTemplates: Template[] = [opening, closing].map(validateTemplate);
