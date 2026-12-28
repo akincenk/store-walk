@@ -21,5 +21,5 @@ export default defineConfig({
   plugins: [react(), precache()],
   server: { host: true },
   preview: { host: true },
-  test: { environment: "jsdom", setupFiles: ["tests/setup.ts"] },
+  test: { environment: "jsdom", include: ["tests/**/*.test.{ts,tsx}"], setupFiles: ["tests/setup.ts"] },
 });
