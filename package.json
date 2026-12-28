@@ -1,6 +1,6 @@
 {
   "name": "store-walk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Offline store opening and closing checklists with a CSV audit trail",
   "license": "MIT",
