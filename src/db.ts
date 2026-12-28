@@ -20,7 +20,11 @@ function db() {
 }
 
 export async function saveWalk(walk: Walk): Promise<void> {
-  await (await db()).put("walks", walk);
+  const tx = (await db()).transaction("walks", "readwrite", { durability: "strict" });
+  const put = tx.store.put(walk);
+  // Without an explicit commit a page that goes away right after the tap drops the write.
+  tx.commit();
+  await Promise.all([put, tx.done]);
 }
 
 export async function getWalk(id: string): Promise<Walk | undefined> {
