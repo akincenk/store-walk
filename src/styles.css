@@ -79,6 +79,10 @@ fieldset.flagged {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+summary {
+  padding: 0.6rem 0;
+  cursor: pointer;
+}
 button:disabled {
   opacity: 0.45;
 }

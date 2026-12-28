@@ -1,9 +1,8 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { BackupSection } from "./BackupSection";
-import { summary, walksToCsv } from "./csv";
 import { addTemplate, deleteTemplate, deleteWalk, listTemplates, listWalks, saveWalk } from "./db";
-import { downloadText } from "./download";
 import type { EditorMode } from "./Editor";
+import { FinishedSection } from "./FinishedSection";
 import { NOT_BLANK, NOT_BLANK_HINT } from "./form";
 import { allItems, newWalk, progress, shortTime, type Template, type Walk } from "./model";
 import { builtInTemplates, parseImport } from "./templates";
@@ -145,35 +144,7 @@ export function Home({ onOpen, onEdit }: { onOpen: (id: string) => void; onEdit:
         </ul>
       </section>
 
-      <section aria-labelledby="done-heading">
-        <h2 id="done-heading">Finished</h2>
-        {walks !== null && done.length === 0 ? <p>No finished walks yet.</p> : null}
-        {done.length > 0 ? (
-          <button onClick={() => downloadText("store-walk-all.csv", walksToCsv(done))}>
-            Download all finished as CSV
-          </button>
-        ) : null}
-        <ul className="walks">
-          {done.map((w) => {
-            const s = summary(w);
-            return (
-              <li key={w.id}>
-                <span>
-                  {w.templateName}, {w.store}, finished {shortTime(w.finishedAt!)} by {w.by}. {s.yes} Yes, {s.no} No, {s.na} N/A
-                  {s.open ? `, ${s.open} not answered` : ""}.
-                </span>
-                <button onClick={() => onOpen(w.id)}>View</button>
-                <button
-                  className="secondary"
-                  onClick={() => downloadText(`store-walk-${w.templateId}-${w.startedAt.slice(0, 10)}.csv`, walksToCsv([w]))}
-                >
-                  CSV
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      <FinishedSection walks={walks && done} onOpen={onOpen} />
 
       <BackupSection onRestored={() => Promise.all([reload(), reloadTemplates()])} />
     </main>
