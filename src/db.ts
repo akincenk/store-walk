@@ -3,7 +3,7 @@ import type { Template, Walk } from "./model";
 
 interface StoreWalkDB extends DBSchema {
   walks: { key: string; value: Walk; indexes: { startedAt: string } };
-  /** Imported checklists. Built-in ones live in src/templates/ and are never stored. */
+  /** Imported and edited checklists. Built-in ones live in src/templates/ and are never stored. */
   templates: { key: string; value: Template };
 }
 
@@ -45,7 +45,12 @@ export async function addTemplate(template: Template): Promise<void> {
   await (await db()).add("templates", template);
 }
 
-/** Imported checklists, by name. */
+/** Stores a checklist from the editor, replacing the earlier version. */
+export async function saveTemplate(template: Template): Promise<void> {
+  await (await db()).put("templates", template);
+}
+
+/** Checklists stored on this device, by name. */
 export async function listTemplates(): Promise<Template[]> {
   return (await (await db()).getAll("templates")).sort((a, b) => a.name.localeCompare(b.name));
 }

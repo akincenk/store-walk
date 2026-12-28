@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App";
@@ -72,7 +72,7 @@ describe("import in the app", () => {
   it("imports a checklist, starts a walk with it, refuses it twice, and removes it", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await screen.findByText("No imported checklists.");
+    await screen.findByText("No walks in progress.");
     const picker = screen.getByLabelText("Import a checklist (JSON file)");
 
     await user.upload(picker, file(pharmacy, "pharmacy.json"));
@@ -96,7 +96,7 @@ describe("import in the app", () => {
 
     vi.stubGlobal("confirm", () => true);
     await user.click(await screen.findByRole("button", { name: "Remove Pharmacy closing" }));
-    await screen.findByText("No imported checklists.");
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Remove Pharmacy closing" })).toBeNull());
     const after = screen.getByRole("combobox", { name: "Checklist" }) as HTMLSelectElement;
     expect(within(after).queryByText("Pharmacy closing")).toBeNull();
     expect(after.value).toBe("opening");

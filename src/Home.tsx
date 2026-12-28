@@ -2,15 +2,14 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { summary, walksToCsv } from "./csv";
 import { addTemplate, deleteTemplate, deleteWalk, listTemplates, listWalks, saveWalk } from "./db";
 import { downloadText } from "./download";
+import type { EditorMode } from "./Editor";
+import { NOT_BLANK, NOT_BLANK_HINT } from "./form";
 import { allItems, newWalk, progress, shortTime, type Template, type Walk } from "./model";
 import { builtInTemplates, parseImport } from "./templates";
 
 const LAST = "store-walk:last";
-// required alone lets a value of only spaces through, which newWalk trims to nothing.
-const NOT_BLANK = ".*\\S.*";
-const NOT_BLANK_HINT = "Type at least one letter or number, not only spaces.";
 
-export function Home({ onOpen }: { onOpen: (id: string) => void }) {
+export function Home({ onOpen, onEdit }: { onOpen: (id: string) => void; onEdit: (mode: EditorMode, id?: string) => void }) {
   const last = JSON.parse(localStorage.getItem(LAST) ?? "{}") as { store?: string; by?: string };
   const [walks, setWalks] = useState<Walk[] | null>(null);
   const [templateId, setTemplateId] = useState(builtInTemplates[0].id);
@@ -92,6 +91,7 @@ export function Home({ onOpen }: { onOpen: (id: string) => void }) {
 
       <section aria-labelledby="checklists-heading">
         <h2 id="checklists-heading">Your checklists</h2>
+        <button onClick={() => onEdit("new")}>New checklist</button>
         <label htmlFor="import-file">Import a checklist (JSON file)</label>
         <input id="import-file" type="file" accept=".json,application/json" onChange={importFile} />
         {importMsg ? (
@@ -99,16 +99,25 @@ export function Home({ onOpen }: { onOpen: (id: string) => void }) {
             {importMsg.text}
           </p>
         ) : null}
-        {imported.length === 0 ? <p>No imported checklists.</p> : null}
         <ul className="walks">
-          {imported.map((t) => (
+          {templates.map((t) => (
             <li key={t.id}>
               <span>
-                {t.name}, {allItems(t).length} items.
+                {t.name}, {allItems(t).length} items{imported.includes(t) ? "" : ", built in"}.
               </span>
-              <button className="secondary" aria-label={`Remove ${t.name}`} onClick={() => removeTemplate(t)}>
-                Remove
+              {imported.includes(t) ? (
+                <button className="secondary" aria-label={`Edit ${t.name}`} onClick={() => onEdit("edit", t.id)}>
+                  Edit
+                </button>
+              ) : null}
+              <button className="secondary" aria-label={`Copy ${t.name}`} onClick={() => onEdit("copy", t.id)}>
+                Copy
               </button>
+              {imported.includes(t) ? (
+                <button className="secondary" aria-label={`Remove ${t.name}`} onClick={() => removeTemplate(t)}>
+                  Remove
+                </button>
+              ) : null}
             </li>
           ))}
         </ul>
