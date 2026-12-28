@@ -38,12 +38,16 @@ export function FinishedSection({ walks, onOpen, onChanged }: Props) {
             <label htmlFor="filter-store">Store walked</label>
             <select id="filter-store" value={filter.store} onChange={(e) => set({ store: e.target.value })}>
               <option value="">All stores</option>
-              {distinct(all.map((w) => w.store)).map((s) => <option key={s}>{s}</option>)}
+              {distinct(all.map((w) => w.store)).map((s) => (
+                <option key={s}>{s}</option>
+              ))}
             </select>
             <label htmlFor="filter-checklist">Checklist used</label>
             <select id="filter-checklist" value={filter.checklist} onChange={(e) => set({ checklist: e.target.value })}>
               <option value="">All checklists</option>
-              {distinct(all.map((w) => w.templateName)).map((s) => <option key={s}>{s}</option>)}
+              {distinct(all.map((w) => w.templateName)).map((s) => (
+                <option key={s}>{s}</option>
+              ))}
             </select>
             <label htmlFor="filter-from">Finished from</label>
             <input id="filter-from" type="date" value={filter.from} onChange={(e) => set({ from: e.target.value })} />
@@ -74,7 +78,8 @@ export function FinishedSection({ walks, onOpen, onChanged }: Props) {
           return (
             <li key={w.id}>
               <span>
-                {w.templateName}, {w.store}, finished {shortTime(w.finishedAt!)} by {w.by}. {s.yes} Yes, {s.no} No, {s.na} N/A
+                {w.templateName}, {w.store}, finished {shortTime(w.finishedAt!)} by {w.by}. {s.yes} Yes, {s.no} No,{" "}
+                {s.na} N/A
                 {s.open ? `, ${s.open} not answered` : ""}.
               </span>
               <button onClick={() => onOpen(w.id)}>View</button>

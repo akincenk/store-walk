@@ -69,7 +69,19 @@ describe("templates", () => {
   });
 
   it("rejects duplicate item ids and empty sections", () => {
-    const dup = { id: "x", name: "X", sections: [{ title: "S", items: [{ id: "a", text: "1" }, { id: "a", text: "2" }] }] };
+    const dup = {
+      id: "x",
+      name: "X",
+      sections: [
+        {
+          title: "S",
+          items: [
+            { id: "a", text: "1" },
+            { id: "a", text: "2" },
+          ],
+        },
+      ],
+    };
     expect(() => validateTemplate(dup)).toThrow('duplicate item id "a"');
     expect(() => validateTemplate({ id: "x", name: "X", sections: [] })).toThrow("no sections");
     expect(() => validateTemplate(null)).toThrow("non-empty id and name");

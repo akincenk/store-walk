@@ -7,7 +7,11 @@ import { newWalk } from "../src/model";
 import { builtInTemplates } from "../src/templates";
 
 function browserStorage(persisted: boolean, usage: number) {
-  const storage = { persisted: async () => persisted, estimate: async () => ({ usage, quota: 100 }), persist: vi.fn(async () => true) };
+  const storage = {
+    persisted: async () => persisted,
+    estimate: async () => ({ usage, quota: 100 }),
+    persist: vi.fn(async () => true),
+  };
   Object.defineProperty(navigator, "storage", { value: storage, configurable: true });
   return storage;
 }

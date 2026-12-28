@@ -1,7 +1,17 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { Reading } from "./Reading";
 import { getWalk, saveWalk } from "./db";
-import { finish, problems, progress, setAnswer, setReading, type Answer, shortTime, type Problem, type Walk } from "./model";
+import {
+  finish,
+  problems,
+  progress,
+  setAnswer,
+  setReading,
+  type Answer,
+  shortTime,
+  type Problem,
+  type Walk,
+} from "./model";
 
 const CHOICES: [Answer, string][] = [
   ["yes", "Yes"],
@@ -17,7 +27,12 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
     getWalk(id).then((w) => setWalk(w ?? null));
   }, [id]);
 
-  if (walk === undefined) return <main><p>Loading...</p></main>;
+  if (walk === undefined)
+    return (
+      <main>
+        <p>Loading...</p>
+      </main>
+    );
   if (walk === null) {
     return (
       <main>
@@ -93,7 +108,12 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
             const a = current.answers[item.id];
             const flagged = shown.some((pr) => pr.itemId === item.id);
             return (
-              <fieldset key={item.id} id={`item-${item.id}`} className={flagged ? "flagged" : undefined} disabled={locked}>
+              <fieldset
+                key={item.id}
+                id={`item-${item.id}`}
+                className={flagged ? "flagged" : undefined}
+                disabled={locked}
+              >
                 <legend>
                   {item.text}
                   {item.required ? <span className="req"> (required)</span> : null}
@@ -106,31 +126,35 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
                     onNotApplicable={(note) => update(setAnswer(current, item.id, "na", note))}
                   />
                 ) : (
-                <div className="choices">
-                  {CHOICES.map(([value, label]) => (
-                    <label key={value}>
-                      <input
-                        type="radio"
-                        name={item.id}
-                        value={value}
-                        checked={a?.value === value}
-                        onChange={() => update(setAnswer(current, item.id, value, a?.note ?? ""))}
-                      />
-                      {label}
-                    </label>
-                  ))}
-                </div>
+                  <div className="choices">
+                    {CHOICES.map(([value, label]) => (
+                      <label key={value}>
+                        <input
+                          type="radio"
+                          name={item.id}
+                          value={value}
+                          checked={a?.value === value}
+                          onChange={() => update(setAnswer(current, item.id, value, a?.note ?? ""))}
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
                 )}
                 {a ? (
                   <label className="note">
                     Note{a.value === "no" ? (item.number ? " (needed, out of range)" : " (needed for No)") : ""}
-                    <textarea value={a.note} rows={2} onChange={(e) =>
-                      update(
-                        a.reading === undefined
-                          ? setAnswer(current, item.id, a.value, e.target.value)
-                          : setReading(current, item.id, a.reading, e.target.value),
-                      )
-                    } />
+                    <textarea
+                      value={a.note}
+                      rows={2}
+                      onChange={(e) =>
+                        update(
+                          a.reading === undefined
+                            ? setAnswer(current, item.id, a.value, e.target.value)
+                            : setReading(current, item.id, a.reading, e.target.value),
+                        )
+                      }
+                    />
                   </label>
                 ) : null}
               </fieldset>

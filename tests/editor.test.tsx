@@ -11,7 +11,13 @@ const garden: Template = {
   id: "garden",
   name: "Garden centre",
   sections: [
-    { title: "Yard", items: [{ id: "a", text: "Gate locked", required: true }, { id: "b", text: "Hoses off" }] },
+    {
+      title: "Yard",
+      items: [
+        { id: "a", text: "Gate locked", required: true },
+        { id: "b", text: "Hoses off" },
+      ],
+    },
     { title: "Till", items: [{ id: "c", text: "Till counted" }] },
   ],
 };
@@ -49,7 +55,9 @@ describe("edit", () => {
 
   it("explains what stops a save", () => {
     expect(editProblem(garden, [garden])).toBeNull();
-    expect(editProblem({ ...garden, name: " store OPENING " }, builtInTemplates)).toMatch(/"Store opening" already exists/);
+    expect(editProblem({ ...garden, name: " store OPENING " }, builtInTemplates)).toMatch(
+      /"Store opening" already exists/,
+    );
     expect(editProblem({ ...garden, sections: [] }, [])).toMatch(/at least one section/);
     expect(editProblem({ ...garden, sections: [{ title: "Yard", items: [] }] }, [])).toMatch(/"Yard" has no items/);
   });

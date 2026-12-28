@@ -134,7 +134,9 @@ describe("app", () => {
     await user.keyboard("{Enter}");
     const active = document.activeElement as HTMLInputElement;
     expect(active.type).toBe("radio");
-    expect(active.closest("fieldset")?.querySelector("legend")?.textContent).toContain(unanswered.textContent!.replace("Not answered: ", ""));
+    expect(active.closest("fieldset")?.querySelector("legend")?.textContent).toContain(
+      unanswered.textContent!.replace("Not answered: ", ""),
+    );
     expect(screen.getByRole("heading", { level: 1, name: "Store closing" })).toBeTruthy();
   });
 

@@ -32,7 +32,11 @@ export function itemTarget(t: Template, section: number, item: number, step: -1 
   return [section + step, step === 1 ? 0 : next.items.length];
 }
 
-export function moveItem(t: Template, [fromSection, fromItem]: [number, number], [toSection, toItem]: [number, number]): Template {
+export function moveItem(
+  t: Template,
+  [fromSection, fromItem]: [number, number],
+  [toSection, toItem]: [number, number],
+): Template {
   const sections = t.sections.map((s) => ({ ...s, items: [...s.items] }));
   sections[toSection].items.splice(toItem, 0, ...sections[fromSection].items.splice(fromItem, 1));
   return { ...t, sections };
@@ -47,7 +51,8 @@ export function editProblem(t: Template, existing: Template[]): string | null {
   if (empty) return `Section "${empty.title.trim()}" has no items. Add an item or remove the section.`;
   for (const { number, text } of t.sections.flatMap((s) => s.items)) {
     if (!number) continue;
-    if (number.min === undefined && number.max === undefined) return `Enter a lowest or highest allowed number for "${text.trim()}".`;
+    if (number.min === undefined && number.max === undefined)
+      return `Enter a lowest or highest allowed number for "${text.trim()}".`;
     if (number.min !== undefined && number.max !== undefined && number.min > number.max) {
       return `The lowest allowed number for "${text.trim()}" is larger than the highest.`;
     }

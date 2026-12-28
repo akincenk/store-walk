@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { rangeText, type AnswerRecord, type NumberRange } from "./model";
 
 interface Props {
@@ -12,9 +12,14 @@ export function Reading({ range, answer, onReading, onNotApplicable }: Props) {
   // A half-typed number such as "-" has no value yet, so the typed text is kept apart from the saved reading.
   const [text, setText] = useState(answer?.reading === undefined ? "" : String(answer.reading));
   // Emptying the field to retype it removes the answer; the note must come back with the next digit.
-  const note = useRef("");
-  if (answer) note.current = answer.note;
+  const [keptNote, setKeptNote] = useState("");
+  const note = answer?.note ?? keptNote;
   const na = answer?.value === "na";
+
+  function clear() {
+    setKeptNote(note);
+    onReading(null, "");
+  }
 
   return (
     <>
@@ -28,8 +33,8 @@ export function Reading({ range, answer, onReading, onNotApplicable }: Props) {
             onChange={(e) => {
               setText(e.target.value);
               const n = e.target.valueAsNumber;
-              if (Number.isFinite(n)) onReading(n, note.current);
-              else if (answer) onReading(null, "");
+              if (Number.isFinite(n)) onReading(n, note);
+              else if (answer) clear();
             }}
           />
         </label>
@@ -39,8 +44,8 @@ export function Reading({ range, answer, onReading, onNotApplicable }: Props) {
             checked={na}
             onChange={() => {
               setText("");
-              if (na) onReading(null, "");
-              else onNotApplicable(note.current);
+              if (na) clear();
+              else onNotApplicable(note);
             }}
           />
           N/A

@@ -37,7 +37,8 @@ self.addEventListener("fetch", (event) => {
         // ignoreVary: servers send "Vary: Origin", and module scripts carry an Origin header that the
         // precache requests did not, so a plain match misses them.
         const hit =
-          (await caches.match(req, { ignoreVary: true })) ?? (req.mode === "navigate" ? await caches.match("/") : undefined);
+          (await caches.match(req, { ignoreVary: true })) ??
+          (req.mode === "navigate" ? await caches.match("/") : undefined);
         return hit ?? Response.error();
       }),
   );

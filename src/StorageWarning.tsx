@@ -29,12 +29,15 @@ export function StorageWarning() {
       {state === "nearly-full"
         ? "Storage for this app is nearly full, so new answers may not be saved. "
         : "This browser may delete walks if the device runs low on space or the app is not used for a while. "}
-      <a href="#backup-heading" onClick={(e) => {
-        e.preventDefault(); // the hash belongs to the open screen
-        const heading = document.getElementById("backup-heading");
-        heading?.focus();
-        heading?.scrollIntoView?.();
-      }}>
+      <a
+        href="#backup-heading"
+        onClick={(e) => {
+          e.preventDefault(); // the hash belongs to the open screen
+          const heading = document.getElementById("backup-heading");
+          heading?.focus();
+          heading?.scrollIntoView?.();
+        }}
+      >
         Download a backup
       </a>
       {state === "nearly-full" ? " and free some space on the device." : " to keep a copy."}
