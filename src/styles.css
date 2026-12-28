@@ -20,7 +20,7 @@ button {
   font: inherit;
   min-height: 2.75rem;
 }
-input:not([type="radio"]),
+input:not([type="radio"], [type="checkbox"]),
 select,
 textarea {
   display: block;
@@ -61,9 +61,26 @@ fieldset.flagged {
   align-items: center;
   gap: 0.4rem;
 }
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.check input,
 .choices input {
   width: 1.4rem;
   height: 1.4rem;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+button:disabled {
+  opacity: 0.45;
 }
 .req {
   color: #555;

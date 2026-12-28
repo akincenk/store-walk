@@ -12,7 +12,7 @@ Shift leads and managers in small shops who walk the store at opening and closin
 ## What it does
 
 - Two built-in checklists, Store opening (13 items) and Store closing (10 items), in `src/templates/`.
-- Your own checklists, imported from a JSON file in the app.
+- Your own checklists, written in the app or imported from a JSON file. A built-in checklist can be copied and changed.
 - Every answer is saved to IndexedDB as soon as it is made. Closing the tab or reloading keeps the walk. The open walk is part of the address (`#walk/<id>`), so a reload keeps it open and the browser or phone Back button returns to the walk list.
 - Finishing is blocked, with a list of links to the items, when a required item is unanswered or a No answer has no note.
 - A finished walk is read-only. It keeps its own copy of the checklist, so later checklist changes do not alter it.
@@ -56,7 +56,9 @@ A checklist is a JSON file with sections and items. Item ids must be unique insi
 }
 ```
 
-To use your own checklist, write it as a JSON file and pick it under "Your checklists" on the home screen. `examples/deli-closing-checklist.json` is a made-up example. The file is checked before it is saved: every section needs a title and at least one item, every item an id and text, `required` must be `true` or `false`, and the checklist id and name must not match one already on the device (including the two built-in ones). Fields the app does not know are dropped. Imported checklists are stored in the browser next to the walks. Removing one does not change walks already started with it, because each walk keeps its own copy.
+Under "Your checklists" on the home screen, New checklist opens an editor to add, rename, reorder and remove sections and items and to mark items required. Copy starts from an existing checklist, including the built-in ones, which cannot be edited themselves. Unsaved changes survive a reload in the same tab until you save or cancel.
+
+A checklist can also be written as a JSON file and imported there. `examples/deli-closing-checklist.json` is a made-up example. The file is checked before it is saved: every section needs a title and at least one item, every item an id and text, `required` must be `true` or `false`, and the checklist id and name must not match one already on the device (including the two built-in ones). Fields the app does not know are dropped. Your checklists are stored in the browser next to the walks. Editing or removing one does not change walks already started with it, because each walk keeps its own copy.
 
 ## Plans
 

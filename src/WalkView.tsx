@@ -86,8 +86,8 @@ export function WalkView({ id, onBack }: { id: string; onBack: () => void }) {
         </div>
       ) : null}
 
-      {current.sections.map((section) => (
-        <section key={section.title}>
+      {current.sections.map((section, index) => (
+        <section key={index}>
           <h2>{section.title}</h2>
           {section.items.map((item) => {
             const a = current.answers[item.id];
