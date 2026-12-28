@@ -1,17 +1,31 @@
 import { useState } from "react";
+import { CleanUp } from "./CleanUp";
 import { summary, walksToCsv } from "./csv";
+import { markExported } from "./db";
 import { downloadText } from "./download";
 import { filterWalks, NO_FILTER } from "./filter";
 import { shortTime, type Walk } from "./model";
 
 const distinct = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b));
 
-export function FinishedSection({ walks, onOpen }: { walks: Walk[] | null; onOpen: (id: string) => void }) {
+interface Props {
+  walks: Walk[] | null;
+  onOpen: (id: string) => void;
+  onChanged: () => Promise<unknown>;
+}
+
+export function FinishedSection({ walks, onOpen, onChanged }: Props) {
   const [filter, setFilter] = useState(NO_FILTER);
   const all = walks ?? [];
   const shown = filterWalks(all, filter);
   const filtered = Object.values(filter).some(Boolean);
   const set = (change: Partial<typeof filter>) => setFilter({ ...filter, ...change });
+
+  async function download(filename: string, list: Walk[]) {
+    downloadText(filename, walksToCsv(list));
+    await markExported(list);
+    await onChanged();
+  }
 
   return (
     <section aria-labelledby="done-heading">
@@ -48,7 +62,7 @@ export function FinishedSection({ walks, onOpen }: { walks: Walk[] | null; onOpe
           ) : null}
           <button
             disabled={shown.length === 0}
-            onClick={() => downloadText(filtered ? "store-walk-filtered.csv" : "store-walk-all.csv", walksToCsv(shown))}
+            onClick={() => download(filtered ? "store-walk-filtered.csv" : "store-walk-all.csv", shown)}
           >
             {filtered ? "Download shown walks as CSV" : "Download all finished as CSV"}
           </button>
@@ -66,7 +80,7 @@ export function FinishedSection({ walks, onOpen }: { walks: Walk[] | null; onOpe
               <button onClick={() => onOpen(w.id)}>View</button>
               <button
                 className="secondary"
-                onClick={() => downloadText(`store-walk-${w.templateId}-${w.startedAt.slice(0, 10)}.csv`, walksToCsv([w]))}
+                onClick={() => download(`store-walk-${w.templateId}-${w.startedAt.slice(0, 10)}.csv`, [w])}
               >
                 CSV
               </button>
@@ -74,6 +88,7 @@ export function FinishedSection({ walks, onOpen }: { walks: Walk[] | null; onOpe
           );
         })}
       </ul>
+      {all.length > 0 ? <CleanUp walks={all} onChanged={onChanged} /> : null}
     </section>
   );
 }

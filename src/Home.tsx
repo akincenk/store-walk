@@ -147,9 +147,9 @@ export function Home({ onOpen, onEdit }: { onOpen: (id: string) => void; onEdit:
         </ul>
       </section>
 
-      <FinishedSection walks={walks && done} onOpen={onOpen} />
+      <FinishedSection walks={walks && done} onOpen={onOpen} onChanged={reload} />
 
-      <BackupSection onRestored={() => Promise.all([reload(), reloadTemplates()])} />
+      <BackupSection onChanged={() => Promise.all([reload(), reloadTemplates()])} />
     </main>
   );
 }

@@ -15,3 +15,9 @@ export function filterWalks(finished: Walk[], f: typeof NO_FILTER): Walk[] {
     );
   });
 }
+
+/** Finished walks whose finish time is more than this many days ago; none for a number that makes no sense. */
+export function olderThan(finished: Walk[], days: number, now = new Date()): Walk[] {
+  if (!Number.isInteger(days) || days < 1) return [];
+  return finished.filter((w) => Date.parse(w.finishedAt!) < now.getTime() - days * 24 * 60 * 60 * 1000);
+}
