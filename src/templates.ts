@@ -2,8 +2,8 @@ import closing from "./templates/closing.json";
 import opening from "./templates/opening.json";
 import type { Item, Template } from "./model";
 
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const isText = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
+export const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+export const isText = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 
 /**
  * Checks a template's shape and that item ids are unique; throws with a readable message.

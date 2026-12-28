@@ -4,13 +4,17 @@ export const newItem = (): Item => ({ id: crypto.randomUUID(), text: "", require
 export const newSection = (): Section => ({ title: "", items: [newItem()] });
 export const blankTemplate = (): Template => ({ id: crypto.randomUUID(), name: "", sections: [newSection()] });
 
-const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** A copy under a new id, with a name that is still free. */
 export function copyTemplate(t: Template, existing: Template[]): Template {
-  let name = `${t.name} (copy)`;
-  for (let n = 2; existing.some((e) => sameName(e.name, name)); n++) name = `${t.name} (copy ${n})`;
-  return { ...structuredClone(t), id: crypto.randomUUID(), name };
+  return { ...structuredClone(t), id: crypto.randomUUID(), name: copyName(t.name, existing) };
+}
+
+export function copyName(base: string, existing: Template[]): string {
+  let name = `${base} (copy)`;
+  for (let n = 2; existing.some((e) => sameName(e.name, name)); n++) name = `${base} (copy ${n})`;
+  return name;
 }
 
 export function moveSection(t: Template, from: number, to: number): Template {
