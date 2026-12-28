@@ -19,6 +19,7 @@ Shift leads and managers in small shops who walk the store at opening and closin
 - Finished walks can be filtered by store, checklist and finish date, and the CSV download then holds only the walks shown.
 - CSV export with one row per item: walk, store, who, start and finish time, section, item, answer, note, and when it was answered. Times are local with a UTC offset (`2026-11-18T06:05:09-08:00`). Text that a spreadsheet would run as a formula is written with a leading apostrophe.
 - Backup of all walks and your checklists as one JSON file, and restore on another device. Restoring only adds: a walk or checklist whose id is already on the device is skipped, never overwritten, and a file with a damaged entry is refused as a whole.
+- Finished walks older than a number of days you choose can be deleted in one step, but only those already written to a CSV or backup file.
 - Starting a walk asks the browser for persistent storage. The home screen warns, with a link to the backup, when the browser has not granted it or storage is nearly full.
 - Installable as a web app. On the first online visit a service worker caches every built file, so the app opens without a connection from then on. When a new version is deployed, a bar says "A new version is ready" and the update waits until you press Reload, so a walk is never reloaded in the middle of an answer.
 

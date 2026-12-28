@@ -1,7 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import type { Backup } from "./backup";
 import { copyName, sameName } from "./edit";
-import type { Template, Walk } from "./model";
+import { localIso, type Template, type Walk } from "./model";
 import { builtInTemplates } from "./templates";
 
 interface StoreWalkDB extends DBSchema {
@@ -41,6 +41,18 @@ export async function listWalks(): Promise<Walk[]> {
 
 export async function deleteWalk(id: string): Promise<void> {
   await (await db()).delete("walks", id);
+}
+
+export async function deleteWalks(ids: string[]): Promise<void> {
+  const tx = (await db()).transaction("walks", "readwrite");
+  await Promise.all([...ids.map((id) => tx.store.delete(id)), tx.done]);
+}
+
+/** Notes that finished walks were written to a file. Open walks can still change, so they are never marked. */
+export async function markExported(walks: Walk[], now = new Date()): Promise<void> {
+  const tx = (await db()).transaction("walks", "readwrite");
+  const finished = walks.filter((w) => w.finishedAt);
+  await Promise.all([...finished.map((w) => tx.store.put({ ...w, exportedAt: localIso(now) })), tx.done]);
 }
 
 /** Adds an imported checklist; fails if one with the same id is already stored. */

@@ -35,6 +35,8 @@ export interface Walk {
   by: string;
   startedAt: string;
   finishedAt?: string;
+  /** When this device last wrote the finished walk to a CSV or backup file. Not part of the audit record. */
+  exportedAt?: string;
   answers: Record<string, AnswerRecord>;
 }
 

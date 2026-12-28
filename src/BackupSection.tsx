@@ -1,17 +1,20 @@
 import { useState, type ChangeEvent } from "react";
 import { MAX_BACKUP_BYTES, parseBackup, toBackup } from "./backup";
-import { listTemplates, listWalks, restore } from "./db";
+import { listTemplates, listWalks, markExported, restore } from "./db";
 import { downloadText } from "./download";
 import { localIso } from "./model";
 
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
-export function BackupSection({ onRestored }: { onRestored: () => Promise<unknown> }) {
+export function BackupSection({ onChanged }: { onChanged: () => Promise<unknown> }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function backup() {
-    const text = toBackup({ templates: await listTemplates(), walks: await listWalks() });
+    const walks = await listWalks();
+    const text = toBackup({ templates: await listTemplates(), walks });
     downloadText(`store-walk-backup-${localIso(new Date()).slice(0, 10)}.json`, text, "application/json");
+    await markExported(walks);
+    await onChanged();
   }
 
   async function restoreFile(e: ChangeEvent<HTMLInputElement>) {
@@ -22,7 +25,7 @@ export function BackupSection({ onRestored }: { onRestored: () => Promise<unknow
       if (file.size > MAX_BACKUP_BYTES) throw new Error("That file is too large for a backup (over 100 MB).");
       const data = parseBackup(await file.text());
       const added = await restore(data);
-      await onRestored();
+      await onChanged();
       const skipped = data.walks.length + data.templates.length - added.walks - added.templates;
       setMsg({
         ok: true,
