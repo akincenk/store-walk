@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { listTemplates, saveTemplate } from "./db";
 import { blankTemplate, copyTemplate, editProblem, itemTarget, moveItem, moveSection, newItem, newSection, trimmed } from "./edit";
 import { NOT_BLANK, NOT_BLANK_HINT } from "./form";
-import type { Item, Section, Template } from "./model";
+import type { Item, NumberRange, Section, Template } from "./model";
 import { builtInTemplates, validateTemplate } from "./templates";
 
 export type EditorMode = "new" | "copy" | "edit";
@@ -135,6 +135,11 @@ export function Editor({ mode, id, onBack }: { mode: EditorMode; id: string; onB
                       <input type="checkbox" aria-label={`Required, ${where}`} checked={item.required ?? false} onChange={(e) => change(withItem(si, ii, { required: e.target.checked }))} />
                       Required
                     </label>
+                    <label className="check">
+                      <input type="checkbox" aria-label={`Number reading, ${where}`} checked={Boolean(item.number)} onChange={(e) => change(withItem(si, ii, { number: e.target.checked ? {} : undefined }))} />
+                      Number reading, such as a temperature
+                    </label>
+                    {item.number ? <RangeFields where={where} range={item.number} onChange={(number) => change(withItem(si, ii, { number }))} /> : null}
                     <button type="button" id={`${dom}-up`} className="secondary" aria-label={`Move ${where} up`} disabled={!itemTarget(t, si, ii, -1)} onClick={() => stepItem(si, ii, -1)}>
                       Up
                     </button>
@@ -166,5 +171,28 @@ export function Editor({ mode, id, onBack }: { mode: EditorMode; id: string; onB
         </p>
       </form>
     </main>
+  );
+}
+
+/** Not controlled: a half-typed number such as "-" has no value yet and must stay on screen. */
+function RangeFields({ where, range, onChange }: { where: string; range: NumberRange; onChange: (r: NumberRange) => void }) {
+  const end = (name: "min" | "max", label: string) => (
+    <label>
+      {label}
+      <input type="number" step="any" aria-label={`${label}, ${where}`} defaultValue={range[name]} onChange={(e) => {
+        const n = e.target.valueAsNumber;
+        onChange({ ...range, [name]: Number.isNaN(n) ? undefined : n });
+      }} />
+    </label>
+  );
+  return (
+    <div className="range">
+      {end("min", "Lowest allowed")}
+      {end("max", "Highest allowed")}
+      <label>
+        Unit
+        <input aria-label={`Unit, ${where}`} value={range.unit ?? ""} onChange={(e) => onChange({ ...range, unit: e.target.value })} autoComplete="off" />
+      </label>
+    </div>
   );
 }

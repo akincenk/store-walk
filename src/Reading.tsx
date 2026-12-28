@@ -1,0 +1,54 @@
+import { useRef, useState } from "react";
+import { rangeText, type AnswerRecord, type NumberRange } from "./model";
+
+interface Props {
+  range: NumberRange;
+  answer: AnswerRecord | undefined;
+  onReading: (reading: number | null, note: string) => void;
+  onNotApplicable: (note: string) => void;
+}
+
+export function Reading({ range, answer, onReading, onNotApplicable }: Props) {
+  // A half-typed number such as "-" has no value yet, so the typed text is kept apart from the saved reading.
+  const [text, setText] = useState(answer?.reading === undefined ? "" : String(answer.reading));
+  // Emptying the field to retype it removes the answer; the note must come back with the next digit.
+  const note = useRef("");
+  if (answer) note.current = answer.note;
+  const na = answer?.value === "na";
+
+  return (
+    <>
+      <div className="choices">
+        <label className="reading">
+          Reading{range.unit ? ` (${range.unit})` : ""}
+          <input
+            type="number"
+            step="any"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              const n = e.target.valueAsNumber;
+              if (Number.isFinite(n)) onReading(n, note.current);
+              else if (answer) onReading(null, "");
+            }}
+          />
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={na}
+            onChange={() => {
+              setText("");
+              if (na) onReading(null, "");
+              else onNotApplicable(note.current);
+            }}
+          />
+          N/A
+        </label>
+      </div>
+      <p role="status">
+        Allowed: {rangeText(range)}.{answer?.value === "no" ? " This reading is out of range." : ""}
+      </p>
+    </>
+  );
+}

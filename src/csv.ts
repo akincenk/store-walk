@@ -2,15 +2,16 @@ import { allItems, type Walk } from "./model";
 
 export const CSV_HEADER = [
   "walk_id", "checklist", "store", "by", "started_at", "finished_at",
-  "section", "item_id", "item", "required", "answer", "note", "answered_at",
+  "section", "item_id", "item", "required", "answer", "note", "answered_at", "value",
 ];
 
 /**
  * One CSV field. Quotes when needed, and prefixes text that a spreadsheet would run as a
  * formula (= + - @ tab CR) with an apostrophe, so a note like "=HYPERLINK(...)" stays text.
+ * A plain negative number such as a freezer reading of -18 is left alone.
  */
 export function csvField(value: string): string {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  const safe = /^[=+\-@\t\r]/.test(value) && !/^-\d+(\.\d+)?$/.test(value) ? `'${value}` : value;
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
@@ -24,7 +25,7 @@ export function walksToCsv(walks: Walk[]): string {
         rows.push([
           w.id, w.templateName, w.store, w.by, w.startedAt, w.finishedAt ?? "",
           section.title, item.id, item.text, item.required ? "yes" : "no",
-          a?.value ?? "", a?.note ?? "", a?.at ?? "",
+          a?.value ?? "", a?.note ?? "", a?.at ?? "", a?.reading === undefined ? "" : String(a.reading),
         ]);
       }
     }
