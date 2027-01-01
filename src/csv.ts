@@ -15,6 +15,9 @@ export const CSV_HEADER = [
   "note",
   "answered_at",
   "value",
+  "unit",
+  "min",
+  "max",
 ];
 
 /**
@@ -27,6 +30,9 @@ export function csvField(value: string): string {
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
+/** Excel reads a CSV as UTF-8 only when it starts with this; without it "é" and "°C" are garbled. */
+const BOM = "\uFEFF";
+
 /** Audit trail: one row per checklist item per walk, unanswered items included. */
 export function walksToCsv(walks: Walk[]): string {
   const rows = [CSV_HEADER];
@@ -34,6 +40,7 @@ export function walksToCsv(walks: Walk[]): string {
     for (const section of w.sections) {
       for (const item of section.items) {
         const a = answerOf(w, item.id);
+        const { unit = "", min = "", max = "" } = item.number ?? {};
         rows.push([
           w.id,
           w.templateName,
@@ -49,11 +56,21 @@ export function walksToCsv(walks: Walk[]): string {
           a?.note ?? "",
           a?.at ?? "",
           a?.reading === undefined ? "" : String(a.reading),
+          unit,
+          String(min),
+          String(max),
         ]);
       }
     }
   }
-  return rows.map((r) => r.map(csvField).join(",")).join("\r\n") + "\r\n";
+  return BOM + rows.map((r) => r.map(csvField).join(",")).join("\r\n") + "\r\n";
+}
+
+/** "store-walk-deli-closing-2026-11-18.csv". The checklist's id would be a random code for one written in the app. */
+export function csvFilename(walk: Walk): string {
+  const words = walk.templateName.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  const name = [...words.join("-")].slice(0, 60).join("");
+  return `${["store-walk", name, walk.startedAt.slice(0, 10)].filter(Boolean).join("-")}.csv`;
 }
 
 /** Counts per walk, used in the walk list. */

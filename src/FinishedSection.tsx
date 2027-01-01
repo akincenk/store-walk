@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CleanUp } from "./CleanUp";
-import { summary, walksToCsv } from "./csv";
+import { csvFilename, summary, walksToCsv } from "./csv";
 import { markExported } from "./db";
 import { downloadText } from "./download";
 import { filterWalks, NO_FILTER } from "./filter";
@@ -81,10 +81,7 @@ export function FinishedSection({ walks, onOpen, onChanged }: Props) {
             <li key={w.id}>
               <span>{m().doneRow(w.templateName, w.store, shortTime(w.finishedAt!), w.by, summary(w))}</span>
               <button onClick={() => onOpen(w.id)}>{m().view}</button>
-              <button
-                className="secondary"
-                onClick={() => download(`store-walk-${w.templateId}-${w.startedAt.slice(0, 10)}.csv`, [w])}
-              >
+              <button className="secondary" onClick={() => download(csvFilename(w), [w])}>
                 CSV
               </button>
             </li>

@@ -32,7 +32,9 @@ test("a walk survives going offline and reloading, and downloads as CSV", async 
     page.getByRole("button", { name: "Download all finished as CSV" }).click(),
   ]);
   expect(download.suggestedFilename()).toBe("store-walk-all.csv");
-  const rows = (await readFile(await download.path(), "utf8")).trim().split("\r\n");
+  const file = await readFile(await download.path());
+  expect(file.subarray(0, 3).toString("hex")).toBe("efbbbf"); // Excel reads the file as UTF-8 only with this mark
+  const rows = file.toString("utf8").trim().split("\r\n");
   expect(rows).toHaveLength(11);
   expect(rows[10]).toContain(',no,"Oven left on, turned off",');
 });
