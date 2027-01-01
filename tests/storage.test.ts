@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { CSV_HEADER, csvField, summary, walksToCsv } from "../src/csv";
+import { csvFilename, CSV_HEADER, csvField, summary, walksToCsv } from "../src/csv";
 import { deleteWalk, getWalk, listWalks, saveWalk } from "../src/db";
 import { finish, newWalk, setAnswer } from "../src/model";
 import { builtInTemplates } from "../src/templates";
@@ -25,11 +25,21 @@ describe("csv", () => {
     let w = newWalk(opening, "Store 7", "CA", new Date("2026-11-18T07:00:00Z"));
     w = setAnswer(w, "open-float", "no", "Till 2 short $5, recounted", new Date("2026-11-18T07:05:00Z"));
     const lines = walksToCsv([w]).trimEnd().split("\r\n");
-    expect(lines[0]).toBe(CSV_HEADER.join(","));
+    expect(lines[0]).toBe(`\uFEFF${CSV_HEADER.join(",")}`);
     expect(lines).toHaveLength(1 + 13);
     const float = lines.find((l) => l.includes(",open-float,"))!;
     expect(float).toContain(',yes,no,"Till 2 short $5, recounted",');
-    expect(lines.find((l) => l.includes(",open-alarm,"))).toMatch(/,yes,,,,$/);
+    expect(lines.find((l) => l.includes(",open-alarm,"))).toMatch(/,yes,,,,,,,$/);
+  });
+
+  it("names the file of one walk after its checklist and start day", () => {
+    const named = (name: string) => csvFilename(newWalk({ ...opening, name }, "S", "CA", new Date(2026, 10, 18, 7)));
+    expect(named("Store opening")).toBe("store-walk-store-opening-2026-11-18.csv");
+    expect(named("Fermeture: charcuterie réfrigérée / soir")).toBe(
+      "store-walk-fermeture-charcuterie-réfrigérée-soir-2026-11-18.csv",
+    );
+    expect(named("../..")).toBe("store-walk-2026-11-18.csv");
+    expect(named("é".repeat(300)).length).toBeLessThan(100);
   });
 
   it("counts answers for the walk list", () => {

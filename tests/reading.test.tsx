@@ -54,7 +54,9 @@ it("needs a note only outside the range, both ends included", () => {
 
 it("writes readings to CSV as numbers and keeps them in a backup", () => {
   const w = setReading(newWalk(fridge, "Demo", "AB"), "milk", -2.5, "Thermostat reset");
-  expect(walksToCsv([w]).split("\r\n")[1]).toMatch(/,no,Thermostat reset,[^,]+,-2\.5$/);
+  expect(walksToCsv([w]).split("\r\n")[1]).toMatch(/,no,Thermostat reset,[^,]+,-2\.5,°C,0,4$/);
+  const freezer = newWalk(validateTemplate(example), "Demo", "AB");
+  expect(walksToCsv([freezer])).toMatch(/,,,,,°C,,-18\r\n/); // not answered, and no lowest value
   expect(csvField("-2+3")).toBe("'-2+3");
   const text = toBackup({ templates: [fridge], walks: [w] });
   expect(parseBackup(text)).toEqual({ templates: [fridge], walks: [w] });
